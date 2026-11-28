@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoFlag Studio — Modern GeoGuessr Flag Trainer</title>
+    <title>GG Training</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -17,6 +17,7 @@
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', '"Inter"', '"Noto Sans JP"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                         display: ['"Plus Jakarta Sans"', '"Noto Sans JP"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     transitionTimingFunction: {
                         'spring-out': 'cubic-bezier(0.22, 1, 0.36, 1)',
@@ -170,6 +171,32 @@
         /* Hide scrollbars cleanly on horizontal pill row */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Course Selection Card Hover */
+        .course-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.28s ease,
+                        border-color 0.25s ease,
+                        background-color 0.25s ease;
+        }
+        .course-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.45);
+            box-shadow:
+                0 24px 55px -12px rgba(79, 70, 229, 0.16),
+                0 10px 24px -8px rgba(15, 23, 42, 0.06),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
+        }
+        html.dark .course-card:hover {
+            border-color: rgba(129, 140, 248, 0.45);
+            box-shadow:
+                0 28px 65px -12px rgba(0, 0, 0, 0.65),
+                0 12px 30px -8px rgba(99, 102, 241, 0.22),
+                inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+        }
+        .course-card:active {
+            transform: translateY(-1px) scale(0.99);
+        }
     </style>
 </head>
 <body class="relative selection:bg-indigo-500 selection:text-white">
@@ -195,31 +222,32 @@
         <header class="w-full flex flex-col gap-3.5">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 
-                <!-- Brand Identity -->
-                <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-sky-500 p-[1px] shadow-md shadow-indigo-500/20">
-                        <div class="w-full h-full rounded-[11px] bg-white/90 dark:bg-slate-950/90 flex items-center justify-center">
-                            <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <path d="M2 12h20"></path>
-                                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                <!-- Brand Identity & Active Course Navigation -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button id="btn-brand-home" type="button" class="text-left focus:outline-none group">
+                        <span class="font-display font-bold text-base sm:text-[18px] tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 dark:from-white dark:via-indigo-200 dark:to-slate-300 bg-clip-text text-transparent group-hover:opacity-80 transition-opacity">
+                            GG Training
+                        </span>
+                    </button>
+
+                    <!-- Back to Main Menu & Course Badge (Visible when inside a course) -->
+                    <div id="header-course-nav" class="hidden items-center gap-2">
+                        <span class="text-slate-300 dark:text-slate-700">/</span>
+                        <button id="btn-back-menu" type="button" class="btn-spring glass-surface px-3 py-1 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
                             </svg>
-                        </div>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-display font-bold text-base sm:text-[17px] tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-800 dark:from-white dark:via-indigo-200 dark:to-slate-300 bg-clip-text text-transparent">
-                                GeoFlag Studio
-                            </span>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase bg-indigo-500/10 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300 border border-indigo-500/15">
-                                Street View Meta
-                            </span>
-                        </div>
+                            <span id="back-menu-label">Courses</span>
+                        </button>
+                        <span id="active-course-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
+                            Flag Course
+                        </span>
                     </div>
                 </div>
 
-                <!-- Center Mode Pill Switcher -->
-                <div class="order-3 md:order-2 w-full md:w-auto flex justify-center">
+                <!-- Center Mode Pill Switcher (Visible in Quiz View) -->
+                <div id="header-mode-wrapper" class="hidden order-3 md:order-2 w-full md:w-auto justify-center">
                     <nav aria-label="Training Modes" class="glass-surface inline-flex items-center p-1 rounded-full w-full md:w-auto">
                         <button id="mode-sprint" data-mode="sprint" class="mode-seg flex-1 md:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-500/25">
                             10-Sprint
@@ -228,7 +256,7 @@
                             Endless
                         </button>
                         <button id="mode-missed" data-mode="missed" class="mode-seg flex-1 md:flex-initial px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center justify-center gap-1.5">
-                            <span>Review Missed</span>
+                            <span id="mode-missed-label">Review Missed</span>
                             <span id="missed-badge" class="tabular-nums px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-slate-900/10 dark:bg-white/15 text-slate-800 dark:text-white">0</span>
                         </button>
                     </nav>
@@ -240,7 +268,7 @@
                         <span id="lang-label">EN / 日本語</span>
                     </button>
 
-                    <button id="btn-reset" title="Reset Session (Shortcut: R)" class="btn-spring glass-surface w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-400/50">
+                    <button id="btn-reset" title="Reset Session (Shortcut: R)" class="hidden btn-spring glass-surface w-9 h-9 rounded-full items-center justify-center text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-400/50">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
                             <path d="M3 3v5h5"></path>
@@ -268,8 +296,8 @@
                 </div>
             </div>
 
-            <!-- Sub-Header: Region Filter Pills & Live Telemetry Pill -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+            <!-- Sub-Header: Region Filter Pills & Live Telemetry Pill (Visible in Quiz View) -->
+            <div id="header-sub-bar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
                 <!-- Region Pills -->
                 <div id="region-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                     <button data-region="ALL" class="region-pill px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-950 shadow-sm">
@@ -312,13 +340,143 @@
             </div>
 
             <!-- Ultra-Thin Gradient Progress Line (for 10-Sprint) -->
-            <div id="sprint-progress-track" class="w-full h-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden">
+            <div id="sprint-progress-track" class="hidden w-full h-1 rounded-full bg-slate-200/70 dark:bg-slate-800/80 overflow-hidden">
                 <div id="sprint-progress-fill" class="h-full w-[10%] rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-sky-400 transition-all duration-500 ease-out"></div>
             </div>
         </header>
 
-        <!-- Main Hero Quiz Stage -->
+        <!-- Main Hero Stage -->
         <main class="my-auto py-6 sm:py-8 flex flex-col items-center justify-center w-full">
+
+            <!-- MAIN MENU / COURSE SELECTION VIEW -->
+            <section id="menu-view" class="w-full max-w-4xl flex flex-col items-center gap-8 sm:gap-10 animate-panel-up">
+                <!-- Hero Title Block -->
+                <div class="text-center max-w-xl mx-auto space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full glass-surface text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse"></span>
+                        <span id="menu-eyebrow">116 Official Coverage Countries</span>
+                    </div>
+                    <h1 id="menu-headline" class="font-display text-3xl sm:text-4xl md:text-[42px] font-extrabold tracking-tight leading-[1.15] bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 dark:from-white dark:via-slate-100 dark:to-indigo-200 bg-clip-text text-transparent">
+                        Choose Your Training Course
+                    </h1>
+                    <p id="menu-subheadline" class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Sharpen instant visual recognition for GeoGuessr by mastering national flags and country-code top-level domains.
+                    </p>
+                </div>
+
+                <!-- Two Side-by-Side Course Cards -->
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
+                    <!-- Card 1: Flag Course -->
+                    <div id="card-course-flag" role="button" tabindex="0" class="course-card glass-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 cursor-pointer group text-left relative overflow-hidden">
+                        <!-- Top Visual Preview Motif -->
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300">
+                                    Visual Recognition
+                                </span>
+                                <span id="menu-flag-missed-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:bg-rose-400/20 dark:text-rose-300 tabular-nums">
+                                    0 Missed
+                                </span>
+                            </div>
+
+                            <!-- Layered Mini Flag Art Preview -->
+                            <div class="h-28 rounded-2xl bg-gradient-to-br from-indigo-500/[0.07] via-sky-400/[0.07] to-violet-500/[0.07] dark:from-indigo-500/[0.14] dark:via-sky-500/[0.08] dark:to-violet-500/[0.14] border border-white/70 dark:border-white/10 flex items-center justify-center relative overflow-hidden">
+                                <div class="flex items-center -space-x-3 transition-transform duration-300 group-hover:scale-105">
+                                    <img src="https://flagcdn.com/ee.svg" alt="Estonia" class="w-16 h-11 object-cover rounded-lg shadow-md ring-1 ring-black/10 -rotate-6 transition-transform duration-300 group-hover:-rotate-12 group-hover:-translate-x-1">
+                                    <img src="https://flagcdn.com/za.svg" alt="South Africa" class="w-20 h-14 object-cover rounded-lg shadow-lg ring-1 ring-black/10 z-10 transition-transform duration-300 group-hover:-translate-y-1">
+                                    <img src="https://flagcdn.com/br.svg" alt="Brazil" class="w-16 h-11 object-cover rounded-lg shadow-md ring-1 ring-black/10 rotate-6 transition-transform duration-300 group-hover:rotate-12 group-hover:translate-x-1">
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <h2 id="menu-flag-title" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                        Flag Course
+                                    </h2>
+                                    <span id="menu-flag-subtitle-jp" class="text-xs font-semibold text-slate-400 dark:text-slate-500">
+                                        国旗コース
+                                    </span>
+                                </div>
+                                <p id="menu-flag-desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                    Identify countries from high-resolution flags with smart lookalike distractors (Monaco vs. Indonesia, Romania vs. Chad).
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bottom CTA Row -->
+                        <div class="pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+                            <span id="menu-flag-cta" class="text-sm font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                                Start Flag Quiz
+                            </span>
+                            <span class="w-9 h-9 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Domain Course -->
+                    <div id="card-course-domain" role="button" tabindex="0" class="course-card glass-surface rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6 cursor-pointer group text-left relative overflow-hidden">
+                        <!-- Top Visual Preview Motif -->
+                        <div class="space-y-5">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">
+                                    ccTLD Mastery
+                                </span>
+                                <span id="menu-domain-missed-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:bg-rose-400/20 dark:text-rose-300 tabular-nums">
+                                    0 Missed
+                                </span>
+                            </div>
+
+                            <!-- Typographic ccTLD Preview -->
+                            <div class="h-28 rounded-2xl bg-gradient-to-br from-sky-500/[0.08] via-indigo-400/[0.07] to-emerald-400/[0.07] dark:from-sky-500/[0.14] dark:via-indigo-500/[0.08] dark:to-emerald-500/[0.12] border border-white/70 dark:border-white/10 flex items-center justify-center relative overflow-hidden">
+                                <div class="flex items-center gap-2.5 transition-transform duration-300 group-hover:scale-105">
+                                    <span class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-white/10 font-mono text-sm font-bold text-slate-500 dark:text-slate-400 shadow-sm -rotate-3">
+                                        .za
+                                    </span>
+                                    <span class="px-4 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-200/90 dark:border-indigo-400/30 font-mono text-2xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-600 to-sky-600 dark:from-indigo-300 dark:to-sky-300 bg-clip-text text-transparent shadow-md">
+                                        .ee
+                                    </span>
+                                    <span class="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-white/10 font-mono text-sm font-bold text-slate-500 dark:text-slate-400 shadow-sm rotate-3">
+                                        .cl
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <div class="flex items-baseline justify-between gap-2">
+                                    <h2 id="menu-domain-title" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                                        Domain Course
+                                    </h2>
+                                    <span id="menu-domain-subtitle-jp" class="text-xs font-semibold text-slate-400 dark:text-slate-500">
+                                        ドメインコース
+                                    </span>
+                                </div>
+                                <p id="menu-domain-desc" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                                    Spot countries from web URL extensions on signs and vans, drilling tricky pairs like <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.si</code> vs <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.sk</code> and <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.ch</code> vs <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.cl</code>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Bottom CTA Row -->
+                        <div class="pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+                            <span id="menu-domain-cta" class="text-sm font-bold text-sky-600 dark:text-sky-400 group-hover:translate-x-0.5 transition-transform">
+                                Start Domain Quiz
+                            </span>
+                            <span class="w-9 h-9 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25 group-hover:scale-105 transition-transform">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    <polyline points="12 5 19 12 12 19"></polyline>
+                                </svg>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
 
             <!-- Empty Missed Queue View -->
             <div id="empty-missed-view" class="hidden glass-surface rounded-3xl p-8 sm:p-12 max-w-md w-full text-center flex-col items-center animate-panel-up">
@@ -328,8 +486,8 @@
                     </svg>
                 </div>
                 <h2 class="font-display text-xl font-bold tracking-tight">All Caught Up!</h2>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-                    Your mistake review queue is empty. Any flag you miss during 10-Sprint or Endless mode is saved here automatically so you can master tricky lookalikes.
+                <p id="empty-missed-desc" class="text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+                    Your mistake review queue is empty for this course. Any item you miss during 10-Sprint or Endless mode is saved here automatically.
                 </p>
                 <button id="btn-back-to-sprint" class="btn-spring mt-6 px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25">
                     Start 10-Sprint
@@ -337,9 +495,9 @@
             </div>
 
             <!-- Active Quiz Workspace -->
-            <div id="quiz-view" class="w-full max-w-3xl flex flex-col items-center gap-6 sm:gap-7">
+            <div id="quiz-view" class="hidden w-full max-w-3xl flex-col items-center gap-6 sm:gap-7">
 
-                <!-- Hero Flag Showcase Card -->
+                <!-- Hero Prompt Showcase Card (Flag OR Domain) -->
                 <div class="glass-surface w-full rounded-3xl p-6 sm:p-8 flex flex-col items-center relative overflow-hidden">
                     
                     <!-- Top Pool Pill & Mistake Tag -->
@@ -353,8 +511,8 @@
                         </span>
                     </div>
 
-                    <!-- Flag Display with Soft Ambient Glow Reflection -->
-                    <div class="relative flex items-center justify-center py-2 sm:py-3 w-full">
+                    <!-- FLAG COURSE HERO DISPLAY -->
+                    <div id="flag-hero-container" class="relative flex items-center justify-center py-2 sm:py-3 w-full">
                         <!-- Ambient Glow Behind Flag -->
                         <div class="absolute w-56 sm:w-72 h-32 sm:h-40 rounded-full bg-gradient-to-r from-indigo-400/25 via-sky-300/25 to-violet-400/25 dark:from-indigo-500/20 dark:via-sky-500/15 dark:to-purple-500/20 blur-2xl pointer-events-none"></div>
 
@@ -368,8 +526,28 @@
                         </div>
                     </div>
 
+                    <!-- DOMAIN COURSE HERO DISPLAY -->
+                    <div id="domain-hero-container" class="hidden relative flex-col items-center justify-center py-4 sm:py-6 w-full">
+                        <!-- Ambient Glow Behind Domain -->
+                        <div class="absolute w-60 sm:w-80 h-32 sm:h-40 rounded-full bg-gradient-to-r from-sky-400/25 via-indigo-400/25 to-violet-400/25 dark:from-sky-500/20 dark:via-indigo-500/20 dark:to-violet-500/20 blur-2xl pointer-events-none"></div>
+
+                        <!-- Clean Glass Browser / URL Pill -->
+                        <div class="relative px-8 sm:px-12 py-5 sm:py-6 rounded-3xl bg-white/80 dark:bg-slate-900/75 border border-white dark:border-white/15 shadow-[0_16px_40px_-12px_rgba(79,70,229,0.18)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.65)] flex flex-col items-center gap-2">
+                            <div class="flex items-center gap-1.5 text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                                <svg class="w-3 h-3 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>https://example<span id="domain-url-suffix" class="text-indigo-600 dark:text-indigo-400 font-bold">.ee</span></span>
+                            </div>
+                            <div id="domain-hero-text" class="font-mono text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight bg-gradient-to-br from-slate-900 via-indigo-900 to-sky-700 dark:from-white dark:via-indigo-200 dark:to-sky-300 bg-clip-text text-transparent select-all">
+                                .ee
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- Subtle Prompt Subtitle -->
-                    <p class="mt-5 text-xs font-medium text-slate-400 dark:text-slate-400 tracking-wide">
+                    <p id="prompt-subtitle" class="mt-5 text-xs font-medium text-slate-400 dark:text-slate-400 tracking-wide">
                         Identify this country or territory
                     </p>
                 </div>
@@ -386,6 +564,8 @@
                             <span id="note-status-pill" class="px-3 py-0.5 rounded-full text-xs font-bold tracking-tight">
                                 Correct
                             </span>
+                            <!-- Mini Flag Reference (especially helpful in Domain Course!) -->
+                            <img id="note-mini-flag" src="" alt="" class="w-7 h-5 object-cover rounded shadow-sm ring-1 ring-black/10 dark:ring-white/15 bg-white">
                             <h3 id="note-country-title" class="font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
                                 Estonia (エストニア)
                             </h3>
@@ -396,7 +576,7 @@
                             <span id="note-region-badge" class="px-2.5 py-1 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300">
                                 Europe
                             </span>
-                            <span id="note-tld-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/10 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300">
+                            <span id="note-tld-badge" class="px-2.5 py-1 rounded-full bg-indigo-500/10 dark:bg-indigo-400/15 text-indigo-600 dark:text-indigo-300 font-mono">
                                 .ee
                             </span>
                             <span id="note-drive-badge" class="px-2.5 py-1 rounded-full bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300">
@@ -416,7 +596,7 @@
                         </div>
 
                         <button id="btn-next-flag" class="btn-spring shrink-0 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2">
-                            <span id="btn-next-label">Next Flag</span>
+                            <span id="btn-next-label">Next</span>
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
@@ -431,7 +611,7 @@
             <div id="summary-view" class="hidden animate-panel-up glass-surface w-full max-w-2xl rounded-3xl p-6 sm:p-8 flex-col gap-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-white/10">
                     <div>
-                        <span class="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">
+                        <span id="summary-course-eyebrow" class="text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-sky-400 bg-clip-text text-transparent">
                             Sprint Complete
                         </span>
                         <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">Session Results</h2>
@@ -457,31 +637,36 @@
                     </div>
                 </div>
 
-                <!-- Missed Flags List -->
+                <!-- Missed Items List -->
                 <div class="space-y-3">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Missed in This Sprint (<span id="sum-missed-count">0</span>)
                     </h3>
                     <div id="sum-missed-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[220px] overflow-y-auto pr-1">
-                        <!-- Missed flag cards injected here -->
+                        <!-- Missed cards injected here -->
                     </div>
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2 border-t border-slate-200/70 dark:border-white/10">
-                    <button id="btn-sum-practice-missed" class="btn-spring w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-sm font-semibold text-slate-800 dark:text-white hidden">
-                        Retry Missed Flags
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-200/70 dark:border-white/10">
+                    <button id="btn-sum-menu" class="btn-spring w-full sm:w-auto px-4 py-2.5 rounded-2xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                        ← Back to Courses
                     </button>
-                    <button id="btn-sum-new-sprint" class="btn-spring w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25">
-                        New 10-Sprint
-                    </button>
+                    <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto">
+                        <button id="btn-sum-practice-missed" class="btn-spring w-full sm:w-auto px-5 py-2.5 rounded-2xl bg-slate-900/5 dark:bg-white/10 hover:bg-slate-900/10 dark:hover:bg-white/15 text-sm font-semibold text-slate-800 dark:text-white hidden">
+                            Retry Missed
+                        </button>
+                        <button id="btn-sum-new-sprint" class="btn-spring w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-semibold shadow-lg shadow-indigo-500/25">
+                            New 10-Sprint
+                        </button>
+                    </div>
                 </div>
             </div>
 
         </main>
 
         <!-- Minimal Keyboard Shortcut Footer -->
-        <footer class="w-full flex items-center justify-center gap-5 text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-2">
+        <footer id="keyboard-footer" class="hidden w-full items-center justify-center gap-5 text-[11px] font-medium text-slate-400 dark:text-slate-500 pt-2">
             <span class="flex items-center gap-1.5">
                 <kbd class="px-1.5 py-0.5 rounded-md bg-white/70 dark:bg-white/10 border border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-slate-300 font-sans text-[10px]">1</kbd>
                 <span>–</span>
@@ -503,144 +688,148 @@
     <script>
         /**
          * Curated GeoGuessr Official Coverage Dataset (~116 countries & territories)
-         * Includes English & Japanese names, regions, ccTLDs, driving sides,
-         * lookalike flag codes (similar), and concise GeoGuessr identification tips.
+         * Includes:
+         * - similar: visually similar flags for Flag Course distractors
+         * - similarTld: easily confused ccTLD extensions for Domain Course distractors
          */
         const COUNTRIES = [
             // EUROPE (42)
-            { code: "ee", name: "Estonia", jp: "エストニア", region: "Europe", tld: ".ee", drive: "Right", similar: ["lv", "lt", "fi"], tip: "Blue-black-white horizontal tricolor. Look for .ee domains, white-on-blue street signs, and wooden poles with concrete bases." },
-            { code: "lv", name: "Latvia", jp: "ラトビア", region: "Europe", tld: ".lv", drive: "Right", similar: ["at", "ee", "lt"], tip: "Dark carmine red with a thin white band (2:1:2 ratio), noticeably darker and thinner than Austria's bright 1:1:1 flag." },
-            { code: "lt", name: "Lithuania", jp: "リトアニア", region: "Europe", tld: ".lt", drive: "Right", similar: ["bo", "gh", "ee"], tip: "Yellow-green-red horizontal tricolor. Most frequent Baltic country in GeoGuessr; look for 'gatvė' (g.) on street signs." },
-            { code: "fi", name: "Finland", jp: "フィンランド", region: "Europe", tld: ".fi", drive: "Right", similar: ["se", "ee", "is"], tip: "Blue Nordic cross on white. Yellow-filled road warning signs with red borders and white-backed chevron signs." },
-            { code: "se", name: "Sweden", jp: "スウェーデン", region: "Europe", tld: ".se", drive: "Right", similar: ["fi", "no", "dk"], tip: "Yellow Nordic cross on blue. Short dashed outer road lines (unique in Scandinavia) and yellow-backed warning signs." },
-            { code: "no", name: "Norway", jp: "ノルウェー", region: "Europe", tld: ".no", drive: "Right", similar: ["is", "dk", "fi"], tip: "Red field with blue-and-white Nordic cross (inverse of Iceland). Green commercial plates and yellow center lines." },
-            { code: "is", name: "Iceland", jp: "アイスランド", region: "Europe", tld: ".is", drive: "Right", similar: ["no", "fi", "fo"], tip: "Blue field with red-and-white Nordic cross. Distinct yellow-orange bollards with white reflectors and volcanic terrain." },
-            { code: "fo", name: "Faroe Islands", jp: "フェロー諸島", region: "Europe", tld: ".fo", drive: "Right", similar: ["is", "no", "fi"], tip: "White field with red-and-blue Nordic cross. Treeless green fjord cliffs, stone walls, and blue-stripped Danish-style plates." },
-            { code: "dk", name: "Denmark", jp: "デンマーク", region: "Europe", tld: ".dk", drive: "Right", similar: ["no", "se", "ch"], tip: "White Nordic cross on red. Low-mounted street signs and yellow-and-white 'parrot' plates on commercial vans." },
-            { code: "nl", name: "Netherlands", jp: "オランダ", region: "Europe", tld: ".nl", drive: "Right", similar: ["lu", "fr", "ru"], tip: "Red-white-blue horizontal stripes (darker navy blue than Luxembourg). Yellow front & rear plates and red cycle paths." },
-            { code: "lu", name: "Luxembourg", jp: "ルクセンブルク", region: "Europe", tld: ".lu", drive: "Right", similar: ["nl", "fr", "be"], tip: "Red-white-sky blue horizontal stripes. Yellow license plates with multilingual French/German road signage." },
-            { code: "be", name: "Belgium", jp: "ベルギー", region: "Europe", tld: ".be", drive: "Right", similar: ["de", "ro", "fr"], tip: "Black-yellow-red vertical tricolor. Distinct red-text-on-white license plates and red brick architecture." },
-            { code: "fr", name: "France", jp: "フランス", region: "Europe", tld: ".fr", drive: "Right", similar: ["nl", "lu", "it"], tip: "Blue-white-red vertical tricolor. Blue strips on both sides of license plates and metal utility poles with blue labels." },
-            { code: "de", name: "Germany", jp: "ドイツ", region: "Europe", tld: ".de", drive: "Right", similar: ["be", "at", "nl"], tip: "Black-red-gold horizontal tricolor. White bollards with black caps and 'Straße' street names." },
-            { code: "at", name: "Austria", jp: "オーストリア", region: "Europe", tld: ".at", drive: "Right", similar: ["lv", "ch", "de"], tip: "Bright red-white-red equal horizontal bands. Distinct black-and-white guardrails and 'Einbahn' one-way arrows." },
-            { code: "ch", name: "Switzerland", jp: "スイス", region: "Europe", tld: ".ch", drive: "Right", similar: ["dk", "at", "tr"], tip: "Square red flag with centered white cross. Low-cam perspective, tiny front plates, and white pedestrian signs." },
-            { code: "li", name: "Liechtenstein", jp: "リヒテンシュタイン", region: "Europe", tld: ".li", drive: "Right", similar: ["ht", "ch", "at"], tip: "Blue over red with gold crown in upper left. Black license plates with white lettering and Swiss-style yellow signs." },
-            { code: "pl", name: "Poland", jp: "ポーランド", region: "Europe", tld: ".pl", drive: "Right", similar: ["id", "mc", "cz"], tip: "White top, red bottom (opposite of Indonesia/Monaco). 'Ulica' (ul.) on signs and red-banded white bollards." },
-            { code: "cz", name: "Czechia", jp: "チェコ", region: "Europe", tld: ".cz", drive: "Right", similar: ["sk", "pl", "si"], tip: "White over red with blue hoist triangle. Red-and-white striped bollards and 'ulice' on street signs." },
-            { code: "sk", name: "Slovakia", jp: "スロバキア", region: "Europe", tld: ".sk", drive: "Right", similar: ["si", "ru", "cz"], tip: "White-blue-red with double-cross coat of arms shifted left. Compare carefully with Slovenia's Mount Triglav shield." },
-            { code: "si", name: "Slovenia", jp: "スロベニア", region: "Europe", tld: ".si", drive: "Right", similar: ["sk", "hr", "ru"], tip: "White-blue-red with Mount Triglav shield in upper-left. Green highway signs and Alpine-Balkan mixed architecture." },
-            { code: "hr", name: "Croatia", jp: "クロアチア", region: "Europe", tld: ".hr", drive: "Right", similar: ["rs", "si", "nl"], tip: "Red-white-blue with red-and-white checkerboard shield in center. White bollards with black top and red reflector." },
-            { code: "rs", name: "Serbia", jp: "セルビア", region: "Europe", tld: ".rs", drive: "Right", similar: ["hr", "ru", "sk"], tip: "Red-blue-white (inverted Russian order) with crowned double-headed eagle shield slightly left of center." },
-            { code: "me", name: "Montenegro", jp: "モンテネグロ", region: "Europe", tld: ".me", drive: "Right", similar: ["al", "rs", "mk"], tip: "Red field with gold border and double-headed eagle coat of arms. Dramatic karst mountains and Cyrillic/Latin mix." },
-            { code: "al", name: "Albania", jp: "アルバニア", region: "Europe", tld: ".al", drive: "Right", similar: ["me", "tr", "mk"], tip: "Crimson red with black double-headed eagle. Sky rifts in Gen 3 coverage and blue strips on both sides of plates." },
-            { code: "mk", name: "North Macedonia", jp: "北マケドニア", region: "Europe", tld: ".mk", drive: "Right", similar: ["kg", "al", "me"], tip: "Red field with golden 8-ray rising sun. Cyrillic script, concrete poles, and mountain valleys." },
-            { code: "ro", name: "Romania", jp: "ルーマニア", region: "Europe", tld: ".ro", drive: "Right", similar: ["td", "md", "ad"], tip: "Blue-yellow-red vertical tricolor (nearly identical to Chad, slightly lighter blue). Holey concrete poles and 'Strada'." },
-            { code: "bg", name: "Bulgaria", jp: "ブルガリア", region: "Europe", tld: ".bg", drive: "Right", similar: ["hu", "it", "ru"], tip: "White-green-red horizontal tricolor. Cyrillic alphabet, winter/autumn coverage, and red-accented crosswalks." },
-            { code: "hu", name: "Hungary", jp: "ハンガリー", region: "Europe", tld: ".hu", drive: "Right", similar: ["bg", "it", "tj"], tip: "Red-white-green horizontal tricolor. Look for 'utca' on street signs and yellow-green directional arrows." },
-            { code: "it", name: "Italy", jp: "イタリア", region: "Europe", tld: ".it", drive: "Right", similar: ["ie", "mx", "hu"], tip: "Green-white-red vertical tricolor. Blue strips on BOTH left and right edges of license plates." },
-            { code: "sm", name: "San Marino", jp: "サンマリノ", region: "Europe", tld: ".sm", drive: "Right", similar: ["it", "ar", "gr"], tip: "White over light blue with three-tower coat of arms. Light-blue lettering on white license plates inside northern Italy." },
-            { code: "ie", name: "Ireland", jp: "アイルランド", region: "Europe", tld: ".ie", drive: "Left", similar: ["ci", "it", "gb"], tip: "Green-white-orange vertical tricolor (reverse of Côte d'Ivoire). Drives on LEFT with yellow dashed outer road lines." },
-            { code: "gb", name: "United Kingdom", jp: "イギリス", region: "Europe", tld: ".uk", drive: "Left", similar: ["au", "nz", "ie"], tip: "Union Jack. Drives on LEFT, white front plates & yellow rear plates, double yellow 'no parking' curb lines." },
-            { code: "es", name: "Spain", jp: "スペイン", region: "Europe", tld: ".es", drive: "Right", similar: ["pt", "ad", "ro"], tip: "Red-yellow-red (1:2:1) with coat of arms on left. White bollards with yellow-orange reflector rectangles." },
-            { code: "pt", name: "Portugal", jp: "ポルトガル", region: "Europe", tld: ".pt", drive: "Right", similar: ["es", "br", "it"], tip: "Green-red vertical split with armillary sphere & shield. Yellow strip on the RIGHT edge of license plates." },
-            { code: "ad", name: "Andorra", jp: "アンドラ", region: "Europe", tld: ".ad", drive: "Right", similar: ["ro", "md", "es"], tip: "Blue-yellow-red vertical tricolor with central coat of arms. Catalan signage in steep Pyrenees mountain towns." },
-            { code: "mc", name: "Monaco", jp: "モナコ", region: "Europe", tld: ".mc", drive: "Right", similar: ["id", "pl", "sg"], tip: "Red top, white bottom (4:5 ratio vs Indonesia's 2:3). Dense luxury apartments on steep Mediterranean cliffs." },
-            { code: "mt", name: "Malta", jp: "マルタ", region: "Europe", tld: ".mt", drive: "Left", similar: ["pl", "mc", "id"], tip: "White and red vertical bicolor with George Cross in top-left. Drives on LEFT, golden limestone walls, English & Maltese." },
-            { code: "gr", name: "Greece", jp: "ギリシャ", region: "Europe", tld: ".gr", drive: "Right", similar: ["uy", "fi", "il"], tip: "Blue and white stripes with white cross canton. Greek script and octagonal concrete or metal utility poles." },
-            { code: "ua", name: "Ukraine", jp: "ウクライナ", region: "Europe", tld: ".ua", drive: "Right", similar: ["se", "pl", "ru"], tip: "Blue over yellow bicolor. Red Google car visible in most coverage and Cyrillic with distinct 'і' and 'ї' letters." },
-            { code: "ru", name: "Russia", jp: "ロシア", region: "Europe", tld: ".ru", drive: "Right", similar: ["nl", "sk", "si"], tip: "White-blue-red horizontal tricolor. Long white plates without EU blue strip, Cyrillic, and black-and-white pole bases." },
-            { code: "tr", name: "Turkey", jp: "トルコ", region: "Europe", tld: ".tr", drive: "Right", similar: ["tn", "kg", "ch"], tip: "Red field with white star and crescent. White bollards with red reflectors and distinct 'Ş, Ğ, İ' Turkish letters." },
+            { code: "ee", name: "Estonia", jp: "エストニア", region: "Europe", tld: ".ee", drive: "Right", similar: ["lv", "lt", "fi"], similarTld: ["es", "ec", "eg"], tip: "Blue-black-white horizontal tricolor. Look for .ee domains, white-on-blue street signs, and wooden poles with concrete bases." },
+            { code: "lv", name: "Latvia", jp: "ラトビア", region: "Europe", tld: ".lv", drive: "Right", similar: ["at", "ee", "lt"], similarTld: ["lt", "la", "lu"], tip: "Dark carmine red with a thin white band (2:1:2 ratio), noticeably darker and thinner than Austria's bright 1:1:1 flag." },
+            { code: "lt", name: "Lithuania", jp: "リトアニア", region: "Europe", tld: ".lt", drive: "Right", similar: ["bo", "gh", "ee"], similarTld: ["lv", "lu", "li"], tip: "Yellow-green-red horizontal tricolor. Most frequent Baltic country in GeoGuessr; look for 'gatvė' (g.) on street signs." },
+            { code: "fi", name: "Finland", jp: "フィンランド", region: "Europe", tld: ".fi", drive: "Right", similar: ["se", "ee", "is"], similarTld: ["fo", "fk", "fj"], tip: "Blue Nordic cross on white. Yellow-filled road warning signs with red borders and white-backed chevron signs." },
+            { code: "se", name: "Sweden", jp: "スウェーデン", region: "Europe", tld: ".se", drive: "Right", similar: ["fi", "no", "dk"], similarTld: ["si", "sk", "ch"], tip: "Yellow Nordic cross on blue. Short dashed outer road lines (unique in Scandinavia) and yellow-backed warning signs." },
+            { code: "no", name: "Norway", jp: "ノルウェー", region: "Europe", tld: ".no", drive: "Right", similar: ["is", "dk", "fi"], similarTld: ["nl", "np", "nz"], tip: "Red field with blue-and-white Nordic cross (inverse of Iceland). Green commercial plates and yellow center lines." },
+            { code: "is", name: "Iceland", jp: "アイスランド", region: "Europe", tld: ".is", drive: "Right", similar: ["no", "fi", "fo"], similarTld: ["ie", "il", "id"], tip: "Blue field with red-and-white Nordic cross. Distinct yellow-orange bollards with white reflectors and volcanic terrain." },
+            { code: "fo", name: "Faroe Islands", jp: "フェロー諸島", region: "Europe", tld: ".fo", drive: "Right", similar: ["is", "no", "fi"], similarTld: ["fi", "fk", "fr"], tip: "White field with red-and-blue Nordic cross. Treeless green fjord cliffs, stone walls, and blue-stripped Danish-style plates." },
+            { code: "dk", name: "Denmark", jp: "デンマーク", region: "Europe", tld: ".dk", drive: "Right", similar: ["no", "se", "ch"], similarTld: ["do", "de", "sk"], tip: "White Nordic cross on red. Low-mounted street signs and yellow-and-white 'parrot' plates on commercial vans." },
+            { code: "nl", name: "Netherlands", jp: "オランダ", region: "Europe", tld: ".nl", drive: "Right", similar: ["lu", "fr", "ru"], similarTld: ["no", "nz", "np"], tip: "Red-white-blue horizontal stripes (darker navy blue than Luxembourg). Yellow front & rear plates and red cycle paths." },
+            { code: "lu", name: "Luxembourg", jp: "ルクセンブルク", region: "Europe", tld: ".lu", drive: "Right", similar: ["nl", "fr", "be"], similarTld: ["lt", "lv", "li"], tip: "Red-white-sky blue horizontal stripes. Yellow license plates with multilingual French/German road signage." },
+            { code: "be", name: "Belgium", jp: "ベルギー", region: "Europe", tld: ".be", drive: "Right", similar: ["de", "ro", "fr"], similarTld: ["bg", "bo", "bd"], tip: "Black-yellow-red vertical tricolor. Distinct red-text-on-white license plates and red brick architecture." },
+            { code: "fr", name: "France", jp: "フランス", region: "Europe", tld: ".fr", drive: "Right", similar: ["nl", "lu", "it"], similarTld: ["fi", "fo", "fk"], tip: "Blue-white-red vertical tricolor. Blue strips on both sides of license plates and metal utility poles with blue labels." },
+            { code: "de", name: "Germany", jp: "ドイツ", region: "Europe", tld: ".de", drive: "Right", similar: ["be", "at", "nl"], similarTld: ["dk", "do", "ee"], tip: "Black-red-gold horizontal tricolor. White bollards with black caps and 'Straße' street names." },
+            { code: "at", name: "Austria", jp: "オーストリア", region: "Europe", tld: ".at", drive: "Right", similar: ["lv", "ch", "de"], similarTld: ["au", "ad", "ar"], tip: "Bright red-white-red equal horizontal bands. Distinct black-and-white guardrails and 'Einbahn' one-way arrows." },
+            { code: "ch", name: "Switzerland", jp: "スイス", region: "Europe", tld: ".ch", drive: "Right", similar: ["dk", "at", "tr"], similarTld: ["cl", "cz", "hr"], tip: "Square red flag with centered white cross (Confoederatio Helvetica = .ch). Low-cam perspective and tiny front plates." },
+            { code: "li", name: "Liechtenstein", jp: "リヒテンシュタイン", region: "Europe", tld: ".li", drive: "Right", similar: ["ht", "ch", "at"], similarTld: ["lt", "lu", "lk"], tip: "Blue over red with gold crown in upper left. Black license plates with white lettering and Swiss-style yellow signs." },
+            { code: "pl", name: "Poland", jp: "ポーランド", region: "Europe", tld: ".pl", drive: "Right", similar: ["id", "mc", "cz"], similarTld: ["pt", "pe", "pa"], tip: "White top, red bottom (opposite of Indonesia/Monaco). 'Ulica' (ul.) on signs and red-banded white bollards." },
+            { code: "cz", name: "Czechia", jp: "チェコ", region: "Europe", tld: ".cz", drive: "Right", similar: ["sk", "pl", "si"], similarTld: ["ch", "cl", "cw"], tip: "White over red with blue hoist triangle. Red-and-white striped bollards and 'ulice' on street signs." },
+            { code: "sk", name: "Slovakia", jp: "スロバキア", region: "Europe", tld: ".sk", drive: "Right", similar: ["si", "ru", "cz"], similarTld: ["si", "se", "dk"], tip: "White-blue-red with double-cross coat of arms shifted left. Compare carefully with Slovenia (.si) vs Slovakia (.sk)." },
+            { code: "si", name: "Slovenia", jp: "スロベニア", region: "Europe", tld: ".si", drive: "Right", similar: ["sk", "hr", "ru"], similarTld: ["sk", "se", "sg"], tip: "White-blue-red with Mount Triglav shield in upper-left. Domain is .si (not .sl!). Green highway signs." },
+            { code: "hr", name: "Croatia", jp: "クロアチア", region: "Europe", tld: ".hr", drive: "Right", similar: ["rs", "si", "nl"], similarTld: ["hu", "hk", "ch"], tip: "Red-white-blue with red-and-white checkerboard shield in center. Domain .hr comes from 'Hrvatska'." },
+            { code: "rs", name: "Serbia", jp: "セルビア", region: "Europe", tld: ".rs", drive: "Right", similar: ["hr", "ru", "sk"], similarTld: ["ro", "ru", "re"], tip: "Red-blue-white (inverted Russian order) with crowned double-headed eagle shield. Domain .rs = Republic of Serbia." },
+            { code: "me", name: "Montenegro", jp: "モンテネグロ", region: "Europe", tld: ".me", drive: "Right", similar: ["al", "rs", "mk"], similarTld: ["mk", "my", "mx"], tip: "Red field with gold border and double-headed eagle coat of arms. Dramatic karst mountains and Cyrillic/Latin mix." },
+            { code: "al", name: "Albania", jp: "アルバニア", region: "Europe", tld: ".al", drive: "Right", similar: ["me", "tr", "mk"], similarTld: ["at", "ar", "au"], tip: "Crimson red with black double-headed eagle. Sky rifts in Gen 3 coverage and blue strips on both sides of plates." },
+            { code: "mk", name: "North Macedonia", jp: "北マケドニア", region: "Europe", tld: ".mk", drive: "Right", similar: ["kg", "al", "me"], similarTld: ["me", "mt", "mx"], tip: "Red field with golden 8-ray rising sun. Cyrillic script, concrete poles, and mountain valleys." },
+            { code: "ro", name: "Romania", jp: "ルーマニア", region: "Europe", tld: ".ro", drive: "Right", similar: ["td", "md", "ad"], similarTld: ["ru", "rs", "re"], tip: "Blue-yellow-red vertical tricolor (nearly identical to Chad). Holey concrete poles and 'Strada'." },
+            { code: "bg", name: "Bulgaria", jp: "ブルガリア", region: "Europe", tld: ".bg", drive: "Right", similar: ["hu", "it", "ru"], similarTld: ["bd", "be", "bo"], tip: "White-green-red horizontal tricolor. Cyrillic alphabet, winter/autumn coverage, and red-accented crosswalks." },
+            { code: "hu", name: "Hungary", jp: "ハンガリー", region: "Europe", tld: ".hu", drive: "Right", similar: ["bg", "it", "tj"], similarTld: ["hr", "hk", "au"], tip: "Red-white-green horizontal tricolor. Look for 'utca' on street signs and yellow-green directional arrows." },
+            { code: "it", name: "Italy", jp: "イタリア", region: "Europe", tld: ".it", drive: "Right", similar: ["ie", "mx", "hu"], similarTld: ["ie", "is", "il"], tip: "Green-white-red vertical tricolor. Blue strips on BOTH left and right edges of license plates." },
+            { code: "sm", name: "San Marino", jp: "サンマリノ", region: "Europe", tld: ".sm", drive: "Right", similar: ["it", "ar", "gr"], similarTld: ["sg", "sn", "si"], tip: "White over light blue with three-tower coat of arms. Light-blue lettering on white license plates inside northern Italy." },
+            { code: "ie", name: "Ireland", jp: "アイルランド", region: "Europe", tld: ".ie", drive: "Left", similar: ["ci", "it", "gb"], similarTld: ["is", "il", "it"], tip: "Green-white-orange vertical tricolor (reverse of Côte d'Ivoire). Drives on LEFT with yellow dashed outer road lines." },
+            { code: "gb", name: "United Kingdom", jp: "イギリス", region: "Europe", tld: ".uk", drive: "Left", similar: ["au", "nz", "ie"], similarTld: ["ua", "us", "uy"], tip: "Union Jack. Uses .uk / .co.uk domains, drives on LEFT, white front plates & yellow rear plates." },
+            { code: "es", name: "Spain", jp: "スペイン", region: "Europe", tld: ".es", drive: "Right", similar: ["pt", "ad", "ro"], similarTld: ["ee", "ec", "eg"], tip: "Red-yellow-red (1:2:1) with coat of arms on left. White bollards with yellow-orange reflector rectangles." },
+            { code: "pt", name: "Portugal", jp: "ポルトガル", region: "Europe", tld: ".pt", drive: "Right", similar: ["es", "br", "it"], similarTld: ["pl", "pe", "pr"], tip: "Green-red vertical split with armillary sphere & shield. Yellow strip on the RIGHT edge of license plates." },
+            { code: "ad", name: "Andorra", jp: "アンドラ", region: "Europe", tld: ".ad", drive: "Right", similar: ["ro", "md", "es"], similarTld: ["at", "ae", "ar"], tip: "Blue-yellow-red vertical tricolor with central coat of arms. Catalan signage in steep Pyrenees mountain towns." },
+            { code: "mc", name: "Monaco", jp: "モナコ", region: "Europe", tld: ".mc", drive: "Right", similar: ["id", "pl", "sg"], similarTld: ["mk", "mx", "mt"], tip: "Red top, white bottom (4:5 ratio vs Indonesia's 2:3). Dense luxury apartments on steep Mediterranean cliffs." },
+            { code: "mt", name: "Malta", jp: "マルタ", region: "Europe", tld: ".mt", drive: "Left", similar: ["pl", "mc", "id"], similarTld: ["mk", "mc", "mn"], tip: "White and red vertical bicolor with George Cross in top-left. Drives on LEFT, golden limestone walls, English & Maltese." },
+            { code: "gr", name: "Greece", jp: "ギリシャ", region: "Europe", tld: ".gr", drive: "Right", similar: ["uy", "fi", "il"], similarTld: ["gl", "gt", "gu"], tip: "Blue and white stripes with white cross canton. Greek script and octagonal concrete or metal utility poles." },
+            { code: "ua", name: "Ukraine", jp: "ウクライナ", region: "Europe", tld: ".ua", drive: "Right", similar: ["se", "pl", "ru"], similarTld: ["uy", "uk", "ae"], tip: "Blue over yellow bicolor. Red Google car visible in most coverage and Cyrillic with distinct 'і' and 'ї' letters." },
+            { code: "ru", name: "Russia", jp: "ロシア", region: "Europe", tld: ".ru", drive: "Right", similar: ["nl", "sk", "si"], similarTld: ["ro", "rs", "re"], tip: "White-blue-red horizontal tricolor. Long white plates without EU blue strip, Cyrillic, and black-and-white pole bases." },
+            { code: "tr", name: "Turkey", jp: "トルコ", region: "Europe", tld: ".tr", drive: "Right", similar: ["tn", "kg", "ch"], similarTld: ["tn", "tw", "th"], tip: "Red field with white star and crescent. White bollards with red reflectors and distinct 'Ş, Ğ, İ' Turkish letters." },
 
             // ASIA (27)
-            { code: "id", name: "Indonesia", jp: "インドネシア", region: "Asia", tld: ".id", drive: "Left", similar: ["mc", "pl", "sg"], tip: "Red top, white bottom (2:3 ratio). Drives on LEFT, black license plates with white text, and 'Jl.' (Jalan) street signs." },
-            { code: "sg", name: "Singapore", jp: "シンガポール", region: "Asia", tld: ".sg", drive: "Left", similar: ["id", "my", "tr"], tip: "Red over white with crescent and 5 stars. Drives on LEFT, green street signs, and ultra-clean tropical urbanism." },
-            { code: "my", name: "Malaysia", jp: "マレーシア", region: "Asia", tld: ".my", drive: "Left", similar: ["us", "sg", "id"], tip: "14 red/white stripes with blue canton holding yellow crescent & 14-point star. Black-and-white curbs and 'Jalan'." },
-            { code: "th", name: "Thailand", jp: "タイ", region: "Asia", tld: ".th", drive: "Left", similar: ["cr", "kh", "la"], tip: "Red-white-blue-white-red horizontal bands (wide blue center). Drives on LEFT, Thai script, and square concrete poles." },
-            { code: "kh", name: "Cambodia", jp: "カンボジア", region: "Asia", tld: ".kh", drive: "Right", similar: ["th", "la", "vn"], tip: "Blue-red-blue with white Angkor Wat silhouette. Drives on RIGHT (unlike Thailand), with Cambodian beer signs everywhere." },
-            { code: "la", name: "Laos", jp: "ラオス", region: "Asia", tld: ".la", drive: "Right", similar: ["th", "kh", "jp"], tip: "Red-blue-red with large white center disk. Drives on RIGHT, yellow license plates on private vehicles." },
-            { code: "vn", name: "Vietnam", jp: "ベトナム", region: "Asia", tld: ".vn", drive: "Right", similar: ["cn", "kh", "la"], tip: "Red field with large centered 5-pointed yellow star. Trekker/motorbike coverage with Vietnamese diacritics." },
-            { code: "ph", name: "Philippines", jp: "フィリピン", region: "Asia", tld: ".ph", drive: "Right", similar: ["cz", "my", "id"], tip: "Blue over red with white triangle holding golden sun & 3 stars. Jeepneys, English signage, and concrete roads." },
-            { code: "jp", name: "Japan", jp: "日本", region: "Asia", tld: ".jp", drive: "Left", similar: ["kr", "bd", "la"], tip: "White field with crimson sun disk. Low camera height, yellow-and-black striped pole guards, drives on LEFT." },
-            { code: "kr", name: "South Korea", jp: "韓国", region: "Asia", tld: ".kr", drive: "Right", similar: ["jp", "tw", "mn"], tip: "White field with red/blue Taegeuk and 4 black trigrams. Hangul script, green/white plates, drives on RIGHT." },
-            { code: "tw", name: "Taiwan", jp: "台湾", region: "Asia", tld: ".tw", drive: "Right", similar: ["kr", "jp", "hk"], tip: "Red field with blue canton and 12-ray white sun. Traditional Chinese characters and black-yellow diagonal pole stripes." },
-            { code: "hk", name: "Hong Kong", jp: "香港", region: "Asia", tld: ".hk", drive: "Left", similar: ["tw", "sg", "cn"], tip: "Red field with white 5-petal Bauhinia flower. Drives on LEFT, UK-style yellow rear plates, and bilingual signage." },
-            { code: "mn", name: "Mongolia", jp: "モンゴル", region: "Asia", tld: ".mn", drive: "Right", similar: ["kg", "kz", "ru"], tip: "Red-blue-red vertical stripes with golden Soyombo symbol on left. Roof rack / snorkel / tent meta on Google vehicle." },
-            { code: "kz", name: "Kazakhstan", jp: "カザフスタン", region: "Asia", tld: ".kz", drive: "Right", similar: ["kg", "mn", "ua"], tip: "Sky blue with golden sun, steppe eagle, and hoist ornament. White Google pickup truck visible in vast steppes." },
-            { code: "kg", name: "Kyrgyzstan", jp: "キルギス", region: "Asia", tld: ".kg", drive: "Right", similar: ["kz", "mn", "tr"], tip: "Red field with golden sun and yurt crown (tunduk). Red strip on left of license plates and silver roof-rack car." },
-            { code: "bd", name: "Bangladesh", jp: "バングラデシュ", region: "Asia", tld: ".bd", drive: "Left", similar: ["jp", "in", "pk"], tip: "Dark green field with slightly off-center red circle. Drives on LEFT, dense rickshaws, Bengali script, red brick kilns." },
-            { code: "in", name: "India", jp: "インド", region: "Asia", tld: ".in", drive: "Left", similar: ["ne", "bd", "lk"], tip: "Saffron-white-green with navy 24-spoke Ashoka Chakra. Drives on LEFT, Gen 3 blur cam, and diverse regional scripts." },
-            { code: "lk", name: "Sri Lanka", jp: "スリランカ", region: "Asia", tld: ".lk", drive: "Left", similar: ["in", "bd", "bt"], tip: "Golden-bordered maroon lion with sword, plus green & orange vertical stripes. Drives on LEFT, Sinhala & Tamil scripts." },
-            { code: "np", name: "Nepal", jp: "ネパール", region: "Asia", tld: ".np", drive: "Left", similar: ["in", "bt", "bd"], tip: "World's only non-rectangular national flag (double pennant). Drives on LEFT, Himalayan trekker coverage & Devanagari." },
-            { code: "bt", name: "Bhutan", jp: "ブータン", region: "Asia", tld: ".bt", drive: "Left", similar: ["lk", "np", "in"], tip: "Yellow-orange diagonal split with white Thunder Dragon (Druk). Drives on LEFT, ornate wooden window frames & red plates." },
-            { code: "pk", name: "Pakistan", jp: "パキスタン", region: "Asia", tld: ".pk", drive: "Left", similar: ["bd", "tr", "in"], tip: "Dark green with white vertical hoist band, white crescent & star. Drives on LEFT, trekker coverage in Lahore/historic sites." },
-            { code: "il", name: "Israel", jp: "イスラエル", region: "Asia", tld: ".il", drive: "Right", similar: ["gr", "jo", "fi"], tip: "White with two blue stripes and Star of David. Yellow license plates and Hebrew/Arabic/English trilingual road signs." },
-            { code: "ps", name: "Palestine", jp: "パレスチナ", region: "Asia", tld: ".ps", drive: "Right", similar: ["jo", "ae", "kw"], tip: "Black-white-green horizontal stripes with red hoist triangle (no star, unlike Jordan). White license plates with green text." },
-            { code: "jo", name: "Jordan", jp: "ヨルダン", region: "Asia", tld: ".jo", drive: "Right", similar: ["ps", "ae", "kw"], tip: "Black-white-green with red chevron and 7-pointed white star. Black Google car antenna and desert limestone hills." },
-            { code: "ae", name: "United Arab Emirates", jp: "アラブ首長国連邦", region: "Asia", tld: ".ae", drive: "Right", similar: ["jo", "ps", "om"], tip: "Vertical red hoist band with green-white-black horizontal stripes. Multi-lane highways and white rear license plates." },
-            { code: "qa", name: "Qatar", jp: "カタール", region: "Asia", tld: ".qa", drive: "Right", similar: ["bh", "ae", "lv"], tip: "Maroon field with 9-point white serrated hoist band (darker maroon and wider than Bahrain). Modern desert highways." },
-            { code: "bh", name: "Bahrain", jp: "バーレーン", region: "Asia", tld: ".bh", drive: "Right", similar: ["qa", "ae", "id"], tip: "Bright red field with 5-point white serrated hoist band (brighter red and fewer triangles than Qatar)." },
+            { code: "id", name: "Indonesia", jp: "インドネシア", region: "Asia", tld: ".id", drive: "Left", similar: ["mc", "pl", "sg"], similarTld: ["in", "is", "il"], tip: "Red top, white bottom (2:3 ratio). Drives on LEFT, black license plates with white text, and 'Jl.' (Jalan) street signs." },
+            { code: "sg", name: "Singapore", jp: "シンガポール", region: "Asia", tld: ".sg", drive: "Left", similar: ["id", "my", "tr"], similarTld: ["sn", "sm", "si"], tip: "Red over white with crescent and 5 stars. Drives on LEFT, green street signs, and ultra-clean tropical urbanism." },
+            { code: "my", name: "Malaysia", jp: "マレーシア", region: "Asia", tld: ".my", drive: "Left", similar: ["us", "sg", "id"], similarTld: ["me", "mn", "mx"], tip: "14 red/white stripes with blue canton holding yellow crescent & 14-point star. Black-and-white curbs and 'Jalan'." },
+            { code: "th", name: "Thailand", jp: "タイ", region: "Asia", tld: ".th", drive: "Left", similar: ["cr", "kh", "la"], similarTld: ["tw", "tr", "tn"], tip: "Red-white-blue-white-red horizontal bands (wide blue center). Drives on LEFT, Thai script, and square concrete poles." },
+            { code: "kh", name: "Cambodia", jp: "カンボジア", region: "Asia", tld: ".kh", drive: "Right", similar: ["th", "la", "vn"], similarTld: ["ke", "kr", "kz"], tip: "Blue-red-blue with white Angkor Wat silhouette. Domain .kh comes from Khmer; drives on RIGHT." },
+            { code: "la", name: "Laos", jp: "ラオス", region: "Asia", tld: ".la", drive: "Right", similar: ["th", "kh", "jp"], similarTld: ["lv", "lk", "ls"], tip: "Red-blue-red with large white center disk. Drives on RIGHT, yellow license plates on private vehicles." },
+            { code: "vn", name: "Vietnam", jp: "ベトナム", region: "Asia", tld: ".vn", drive: "Right", similar: ["cn", "kh", "la"], similarTld: ["vi", "ve", "va"], tip: "Red field with large centered 5-pointed yellow star. Trekker/motorbike coverage with Vietnamese diacritics." },
+            { code: "ph", name: "Philippines", jp: "フィリピン", region: "Asia", tld: ".ph", drive: "Right", similar: ["cz", "my", "id"], similarTld: ["pk", "pl", "pr"], tip: "Blue over red with white triangle holding golden sun & 3 stars. Jeepneys, English signage, and concrete roads." },
+            { code: "jp", name: "Japan", jp: "日本", region: "Asia", tld: ".jp", drive: "Left", similar: ["kr", "bd", "la"], similarTld: ["jo", "je", "jm"], tip: "White field with crimson sun disk. Low camera height, yellow-and-black striped pole guards, drives on LEFT." },
+            { code: "kr", name: "South Korea", jp: "韓国", region: "Asia", tld: ".kr", drive: "Right", similar: ["jp", "tw", "mn"], similarTld: ["kh", "ke", "kg"], tip: "White field with red/blue Taegeuk and 4 black trigrams. Hangul script, green/white plates, drives on RIGHT." },
+            { code: "tw", name: "Taiwan", jp: "台湾", region: "Asia", tld: ".tw", drive: "Right", similar: ["kr", "jp", "hk"], similarTld: ["tn", "tr", "th"], tip: "Red field with blue canton and 12-ray white sun. Traditional Chinese characters and black-yellow diagonal pole stripes." },
+            { code: "hk", name: "Hong Kong", jp: "香港", region: "Asia", tld: ".hk", drive: "Left", similar: ["tw", "sg", "cn"], similarTld: ["hu", "hr", "pk"], tip: "Red field with white 5-petal Bauhinia flower. Drives on LEFT, UK-style yellow rear plates, and bilingual signage." },
+            { code: "mn", name: "Mongolia", jp: "モンゴル", region: "Asia", tld: ".mn", drive: "Right", similar: ["kg", "kz", "ru"], similarTld: ["my", "me", "mt"], tip: "Red-blue-red vertical stripes with golden Soyombo symbol on left. Roof rack / snorkel / tent meta on Google vehicle." },
+            { code: "kz", name: "Kazakhstan", jp: "カザフスタン", region: "Asia", tld: ".kz", drive: "Right", similar: ["kg", "mn", "ua"], similarTld: ["kg", "ke", "kh"], tip: "Sky blue with golden sun, steppe eagle, and hoist ornament. White Google pickup truck visible in vast steppes." },
+            { code: "kg", name: "Kyrgyzstan", jp: "キルギス", region: "Asia", tld: ".kg", drive: "Right", similar: ["kz", "mn", "tr"], similarTld: ["kz", "ke", "kh"], tip: "Red field with golden sun and yurt crown (tunduk). Red strip on left of license plates and silver roof-rack car." },
+            { code: "bd", name: "Bangladesh", jp: "バングラデシュ", region: "Asia", tld: ".bd", drive: "Left", similar: ["jp", "in", "pk"], similarTld: ["bg", "be", "bt"], tip: "Dark green field with slightly off-center red circle. Drives on LEFT, dense rickshaws, Bengali script, red brick kilns." },
+            { code: "in", name: "India", jp: "インド", region: "Asia", tld: ".in", drive: "Left", similar: ["ne", "bd", "lk"], similarTld: ["id", "is", "il"], tip: "Saffron-white-green with navy 24-spoke Ashoka Chakra. Drives on LEFT, Gen 3 blur cam, and diverse regional scripts." },
+            { code: "lk", name: "Sri Lanka", jp: "スリランカ", region: "Asia", tld: ".lk", drive: "Left", similar: ["in", "bd", "bt"], similarTld: ["li", "la", "ls"], tip: "Golden-bordered maroon lion with sword, plus green & orange vertical stripes. Drives on LEFT, Sinhala & Tamil scripts." },
+            { code: "np", name: "Nepal", jp: "ネパール", region: "Asia", tld: ".np", drive: "Left", similar: ["in", "bt", "bd"], similarTld: ["nl", "no", "nz"], tip: "World's only non-rectangular national flag (double pennant). Drives on LEFT, Himalayan trekker coverage & Devanagari." },
+            { code: "bt", name: "Bhutan", jp: "ブータン", region: "Asia", tld: ".bt", drive: "Left", similar: ["lk", "np", "in"], similarTld: ["bw", "bd", "be"], tip: "Yellow-orange diagonal split with white Thunder Dragon (Druk). Drives on LEFT, ornate wooden window frames & red plates." },
+            { code: "pk", name: "Pakistan", jp: "パキスタン", region: "Asia", tld: ".pk", drive: "Left", similar: ["bd", "tr", "in"], similarTld: ["ph", "pl", "pe"], tip: "Dark green with white vertical hoist band, white crescent & star. Drives on LEFT, trekker coverage in Lahore/historic sites." },
+            { code: "il", name: "Israel", jp: "イスラエル", region: "Asia", tld: ".il", drive: "Right", similar: ["gr", "jo", "fi"], similarTld: ["ie", "is", "id"], tip: "White with two blue stripes and Star of David. Yellow license plates and Hebrew/Arabic/English trilingual road signs." },
+            { code: "ps", name: "Palestine", jp: "パレスチナ", region: "Asia", tld: ".ps", drive: "Right", similar: ["jo", "ae", "kw"], similarTld: ["pk", "pe", "pt"], tip: "Black-white-green horizontal stripes with red hoist triangle (no star, unlike Jordan). White license plates with green text." },
+            { code: "jo", name: "Jordan", jp: "ヨルダン", region: "Asia", tld: ".jo", drive: "Right", similar: ["ps", "ae", "kw"], similarTld: ["jp", "je", "jm"], tip: "Black-white-green with red chevron and 7-pointed white star. Black Google car antenna and desert limestone hills." },
+            { code: "ae", name: "United Arab Emirates", jp: "アラブ首長国連邦", region: "Asia", tld: ".ae", drive: "Right", similar: ["jo", "ps", "om"], similarTld: ["ar", "at", "au"], tip: "Vertical red hoist band with green-white-black horizontal stripes. Multi-lane highways and white rear license plates." },
+            { code: "qa", name: "Qatar", jp: "カタール", region: "Asia", tld: ".qa", drive: "Right", similar: ["bh", "ae", "lv"], similarTld: ["sa", "ae", "om"], tip: "Maroon field with 9-point white serrated hoist band (darker maroon and wider than Bahrain). Modern desert highways." },
+            { code: "bh", name: "Bahrain", jp: "バーレーン", region: "Asia", tld: ".bh", drive: "Right", similar: ["qa", "ae", "id"], similarTld: ["bd", "bt", "bw"], tip: "Bright red field with 5-point white serrated hoist band (brighter red and fewer triangles than Qatar)." },
 
             // AMERICAS (21)
-            { code: "us", name: "United States", jp: "アメリカ合衆国", region: "Americas", tld: ".us", drive: "Right", similar: ["my", "ca", "pr"], tip: "Stars and Stripes. Yellow center lines, black-on-white 'SPEED LIMIT' signs, and wide suburban roads." },
-            { code: "ca", name: "Canada", jp: "カナダ", region: "Americas", tld: ".ca", drive: "Right", similar: ["pe", "us", "at"], tip: "Red-white-red vertical triband (1:2:1) with 11-point maple leaf. 'MAXIMUM' speed signs and bilingual signage in East." },
-            { code: "mx", name: "Mexico", jp: "メキシコ", region: "Americas", tld: ".mx", drive: "Right", similar: ["it", "gt", "co"], tip: "Green-white-red vertical tricolor with eagle-and-serpent emblem. Octagonal utility poles and 'ALTO' stop signs." },
-            { code: "gt", name: "Guatemala", jp: "グアテマラ", region: "Americas", tld: ".gt", drive: "Right", similar: ["ar", "sv", "hn"], tip: "Sky blue-white-sky blue vertical triband with Quetzal bird & scroll emblem. Roof-rack Google car with visible mirrors." },
-            { code: "cr", name: "Costa Rica", jp: "コスタリカ", region: "Americas", tld: ".cr", drive: "Right", similar: ["th", "pa", "co"], tip: "Blue-white-red-white-blue (wide red center—opposite of Thailand's wide blue center). Lush tropical hills." },
-            { code: "pa", name: "Panama", jp: "パナマ", region: "Americas", tld: ".pa", drive: "Right", similar: ["do", "cr", "cl"], tip: "Quartered white/red/blue with blue and red stars. Yellow license plates and modern skyline in Panama City." },
-            { code: "do", name: "Dominican Republic", jp: "ドミニカ共和国", region: "Americas", tld: ".do", drive: "Right", similar: ["pa", "pr", "cr"], tip: "White cross dividing blue and red quarters with central coat of arms. Black roof rack with thick black stripes on bars." },
-            { code: "pr", name: "Puerto Rico", jp: "プエルトリコ", region: "Americas", tld: ".pr", drive: "Right", similar: ["cu", "us", "pa"], tip: "5 red/white stripes with blue hoist triangle and white star (inverted colors of Cuba). US-style signs in Spanish." },
-            { code: "cw", name: "Curaçao", jp: "キュラソー", region: "Americas", tld: ".cw", drive: "Right", similar: ["nr", "ar", "bs"], tip: "Deep blue with horizontal yellow stripe and two white stars in top-left. Dutch Caribbean pastel architecture." },
-            { code: "co", name: "Colombia", jp: "コロンビア", region: "Americas", tld: ".co", drive: "Right", similar: ["ec", "ve", "ro"], tip: "Yellow (top half), blue (quarter), red (quarter)—no emblem. Yellow plates on all private cars and cross-topped poles." },
-            { code: "ec", name: "Ecuador", jp: "エクアドル", region: "Americas", tld: ".ec", drive: "Right", similar: ["co", "ve", "pe"], tip: "Yellow-blue-red (2:1:1) with condor coat of arms in center. Orange/white dashed road markings and Andean valleys." },
-            { code: "pe", name: "Peru", jp: "ペルー", region: "Americas", tld: ".pe", drive: "Right", similar: ["ca", "cl", "bo"], tip: "Red-white-red vertical triband (equal thirds, no maple leaf). Black-and-white striped signposts." },
-            { code: "bo", name: "Bolivia", jp: "ボリビア", region: "Americas", tld: ".bo", drive: "Right", similar: ["gh", "lt", "pe"], tip: "Red-yellow-green horizontal tricolor. Unfinished red-brick buildings, high-altitude Altiplano, white Google car." },
-            { code: "cl", name: "Chile", jp: "チリ", region: "Americas", tld: ".cl", drive: "Right", similar: ["us", "pa", "ar"], tip: "White over red with blue square canton and single white star. Pure white center road lines (rare in Americas)." },
-            { code: "ar", name: "Argentina", jp: "アルゼンチン", region: "Americas", tld: ".ar", drive: "Right", similar: ["uy", "gt", "hn"], tip: "Sky blue-white-sky blue horizontal stripes with golden Sun of May. Black Google car and 'black dot' license plates." },
-            { code: "uy", name: "Uruguay", jp: "ウルグアイ", region: "Americas", tld: ".uy", drive: "Right", similar: ["ar", "gr", "cl"], tip: "White and blue stripes with golden Sun of May canton. Overcast grey sky meta and black-and-white striped poles." },
-            { code: "br", name: "Brazil", jp: "ブラジル", region: "Americas", tld: ".br", drive: "Right", similar: ["pt", "bo", "co"], tip: "Green field, yellow diamond, blue globe with 'Ordem e Progresso'. Portuguese signage and red earth." },
-            { code: "bm", name: "Bermuda", jp: "バミューダ諸島", region: "Americas", tld: ".bm", drive: "Left", similar: ["gb", "au", "nz"], tip: "Red ensign with Union Jack and shield. Drives on LEFT, white stepped limestone roofs, and pastel cottages." },
-            { code: "vi", name: "U.S. Virgin Islands", jp: "アメリカ領ヴァージン諸島", region: "Americas", tld: ".vi", drive: "Left", similar: ["us", "pr", "bm"], tip: "White field with golden eagle between 'V' and 'I'. Drives on LEFT despite US-style road signs!" },
-            { code: "gl", name: "Greenland", jp: "グリーンランド", region: "Americas", tld: ".gl", drive: "Right", similar: ["pl", "id", "dk"], tip: "White over red with counterchanged red-and-white disk. Arctic coastal settlements, colorful wooden houses, boat/snowmobile trekker." },
-            { code: "fk", name: "Falkland Islands", jp: "フォークランド諸島", region: "Americas", tld: ".fk", drive: "Left", similar: ["gb", "au", "nz"], tip: "Blue ensign with Union Jack and ram-on-tussock-grass shield. Drives on LEFT, windswept sub-Antarctic moorland." },
+            { code: "us", name: "United States", jp: "アメリカ合衆国", region: "Americas", tld: ".us", drive: "Right", similar: ["my", "ca", "pr"], similarTld: ["uk", "uy", "ua"], tip: "Stars and Stripes. Yellow center lines, black-on-white 'SPEED LIMIT' signs, and wide suburban roads." },
+            { code: "ca", name: "Canada", jp: "カナダ", region: "Americas", tld: ".ca", drive: "Right", similar: ["pe", "us", "at"], similarTld: ["cl", "co", "cr"], tip: "Red-white-red vertical triband (1:2:1) with 11-point maple leaf. 'MAXIMUM' speed signs and bilingual signage in East." },
+            { code: "mx", name: "Mexico", jp: "メキシコ", region: "Americas", tld: ".mx", drive: "Right", similar: ["it", "gt", "co"], similarTld: ["mk", "me", "my"], tip: "Green-white-red vertical tricolor with eagle-and-serpent emblem. Octagonal utility poles and 'ALTO' stop signs." },
+            { code: "gt", name: "Guatemala", jp: "グアテマラ", region: "Americas", tld: ".gt", drive: "Right", similar: ["ar", "sv", "hn"], similarTld: ["gh", "gr", "gu"], tip: "Sky blue-white-sky blue vertical triband with Quetzal bird & scroll emblem. Roof-rack Google car with visible mirrors." },
+            { code: "cr", name: "Costa Rica", jp: "コスタリカ", region: "Americas", tld: ".cr", drive: "Right", similar: ["th", "pa", "co"], similarTld: ["co", "cl", "ca"], tip: "Blue-white-red-white-blue (wide red center—opposite of Thailand's wide blue center). Lush tropical hills." },
+            { code: "pa", name: "Panama", jp: "パナマ", region: "Americas", tld: ".pa", drive: "Right", similar: ["do", "cr", "cl"], similarTld: ["pe", "pl", "pr"], tip: "Quartered white/red/blue with blue and red stars. Yellow license plates and modern skyline in Panama City." },
+            { code: "do", name: "Dominican Republic", jp: "ドミニカ共和国", region: "Americas", tld: ".do", drive: "Right", similar: ["pa", "pr", "cr"], similarTld: ["dk", "de", "co"], tip: "White cross dividing blue and red quarters with central coat of arms. Black roof rack with thick black stripes on bars." },
+            { code: "pr", name: "Puerto Rico", jp: "プエルトリコ", region: "Americas", tld: ".pr", drive: "Right", similar: ["cu", "us", "pa"], similarTld: ["pt", "pe", "pa"], tip: "5 red/white stripes with blue hoist triangle and white star (inverted colors of Cuba). US-style signs in Spanish." },
+            { code: "cw", name: "Curaçao", jp: "キュラソー", region: "Americas", tld: ".cw", drive: "Right", similar: ["nr", "ar", "bs"], similarTld: ["cz", "cl", "ca"], tip: "Deep blue with horizontal yellow stripe and two white stars in top-left. Dutch Caribbean pastel architecture." },
+            { code: "co", name: "Colombia", jp: "コロンビア", region: "Americas", tld: ".co", drive: "Right", similar: ["ec", "ve", "ro"], similarTld: ["cl", "cr", "ca"], tip: "Yellow (top half), blue (quarter), red (quarter)—no emblem. Yellow plates on all private cars and cross-topped poles." },
+            { code: "ec", name: "Ecuador", jp: "エクアドル", region: "Americas", tld: ".ec", drive: "Right", similar: ["co", "ve", "pe"], similarTld: ["ee", "es", "eg"], tip: "Yellow-blue-red (2:1:1) with condor coat of arms in center. Orange/white dashed road markings and Andean valleys." },
+            { code: "pe", name: "Peru", jp: "ペルー", region: "Americas", tld: ".pe", drive: "Right", similar: ["ca", "cl", "bo"], similarTld: ["pa", "pl", "pt"], tip: "Red-white-red vertical triband (equal thirds, no maple leaf). Black-and-white striped signposts." },
+            { code: "bo", name: "Bolivia", jp: "ボリビア", region: "Americas", tld: ".bo", drive: "Right", similar: ["gh", "lt", "pe"], similarTld: ["bw", "be", "bg"], tip: "Red-yellow-green horizontal tricolor. Unfinished red-brick buildings, high-altitude Altiplano, white Google car." },
+            { code: "cl", name: "Chile", jp: "チリ", region: "Americas", tld: ".cl", drive: "Right", similar: ["us", "pa", "ar"], similarTld: ["ch", "co", "ca"], tip: "White over red with blue square canton and single white star. Pure white center road lines (rare in Americas)." },
+            { code: "ar", name: "Argentina", jp: "アルゼンチン", region: "Americas", tld: ".ar", drive: "Right", similar: ["uy", "gt", "hn"], similarTld: ["at", "au", "ae"], tip: "Sky blue-white-sky blue horizontal stripes with golden Sun of May. Black Google car and 'black dot' license plates." },
+            { code: "uy", name: "Uruguay", jp: "ウルグアイ", region: "Americas", tld: ".uy", drive: "Right", similar: ["ar", "gr", "cl"], similarTld: ["ua", "uk", "us"], tip: "White and blue stripes with golden Sun of May canton. Overcast grey sky meta and black-and-white striped poles." },
+            { code: "br", name: "Brazil", jp: "ブラジル", region: "Americas", tld: ".br", drive: "Right", similar: ["pt", "bo", "co"], similarTld: ["be", "bo", "bg"], tip: "Green field, yellow diamond, blue globe with 'Ordem e Progresso'. Portuguese signage and red earth." },
+            { code: "bm", name: "Bermuda", jp: "バミューダ諸島", region: "Americas", tld: ".bm", drive: "Left", similar: ["gb", "au", "nz"], similarTld: ["bw", "bo", "bd"], tip: "Red ensign with Union Jack and shield. Drives on LEFT, white stepped limestone roofs, and pastel cottages." },
+            { code: "vi", name: "U.S. Virgin Islands", jp: "アメリカ領ヴァージン諸島", region: "Americas", tld: ".vi", drive: "Left", similar: ["us", "pr", "bm"], similarTld: ["vn", "ve", "va"], tip: "White field with golden eagle between 'V' and 'I'. Drives on LEFT despite US-style road signs!" },
+            { code: "gl", name: "Greenland", jp: "グリーンランド", region: "Americas", tld: ".gl", drive: "Right", similar: ["pl", "id", "dk"], similarTld: ["gr", "gt", "gu"], tip: "White over red with counterchanged red-and-white disk. Arctic coastal settlements, colorful wooden houses, boat/snowmobile trekker." },
+            { code: "fk", name: "Falkland Islands", jp: "フォークランド諸島", region: "Americas", tld: ".fk", drive: "Left", similar: ["gb", "au", "nz"], similarTld: ["fi", "fo", "fj"], tip: "Blue ensign with Union Jack and ram-on-tussock-grass shield. Drives on LEFT, windswept sub-Antarctic moorland." },
 
             // AFRICA & ME (18)
-            { code: "za", name: "South Africa", jp: "南アフリカ", region: "Africa & ME", tld: ".za", drive: "Left", similar: ["bw", "sz", "na"], tip: "Iconic Y-shaped green pall with black, gold, red, white, blue. Drives on LEFT, yellow outer lines, white inner lines." },
-            { code: "bw", name: "Botswana", jp: "ボツワナ", region: "Africa & ME", tld: ".bw", drive: "Left", similar: ["za", "na", "sz"], tip: "Light blue with white-bordered black horizontal stripe. Drives on LEFT, yellow rear plates, flat Kalahari scrub." },
-            { code: "sz", name: "Eswatini", jp: "エスワティニ", region: "Africa & ME", tld: ".sz", drive: "Left", similar: ["za", "ls", "ke"], tip: "Blue-yellow-crimson stripes with Nguni shield and spears. Drives on LEFT, mountainous green valleys." },
-            { code: "ls", name: "Lesotho", jp: "レソト", region: "Africa & ME", tld: ".ls", drive: "Left", similar: ["sz", "za", "bw"], tip: "Blue-white-green horizontal tricolor with black Basotho hat (mokorotlo). Drives on LEFT, high-altitude rugged terrain." },
-            { code: "na", name: "Namibia", jp: "ナミビア", region: "Africa & ME", tld: ".na", drive: "Left", similar: ["za", "bw", "cd"], tip: "Diagonal red band bordered in white between blue (with sun) and green triangles. Drives on LEFT, vast arid desert highways." },
-            { code: "ke", name: "Kenya", jp: "ケニア", region: "Africa & ME", tld: ".ke", drive: "Left", similar: ["ug", "tz", "za"], tip: "Black-red-green with Maasai shield and crossed spears. Drives on LEFT, famous snorkel on front right of Google car." },
-            { code: "ug", name: "Uganda", jp: "ウガンダ", region: "Africa & ME", tld: ".ug", drive: "Left", similar: ["ke", "tz", "de"], tip: "Six black-yellow-red stripes with grey crowned crane in white disk. Drives on LEFT, red dirt roads and banana groves." },
-            { code: "tz", name: "Tanzania", jp: "タンザニア", region: "Africa & ME", tld: ".tz", drive: "Left", similar: ["na", "ke", "ug"], tip: "Diagonal black band bordered in yellow between green and blue triangles. Drives on LEFT, trekker coverage around Kilimanjaro/Gombe." },
-            { code: "rw", name: "Rwanda", jp: "ルワンダ", region: "Africa & ME", tld: ".rw", drive: "Right", similar: ["tz", "ug", "ga"], tip: "Sky blue (top half) with golden sun in top right, over yellow and green stripes. Drives on RIGHT (unlike neighbors)." },
-            { code: "gh", name: "Ghana", jp: "ガーナ", region: "Africa & ME", tld: ".gh", drive: "Right", similar: ["bo", "sn", "ng"], tip: "Red-yellow-green horizontal tricolor with black star in center. Black tape on top-right roof rack bar!" },
-            { code: "ng", name: "Nigeria", jp: "ナイジェリア", region: "Africa & ME", tld: ".ng", drive: "Right", similar: ["gh", "sn", "ie"], tip: "Green-white-green vertical triband. Police follow car meta in many cities, yellow-and-black commercial minibuses." },
-            { code: "sn", name: "Senegal", jp: "セネガル", region: "Africa & ME", tld: ".sn", drive: "Right", similar: ["gh", "ml", "cm"], tip: "Green-yellow-red vertical tricolor with green star in center. French signage, baobab trees, and sky rifts." },
-            { code: "ml", name: "Mali", jp: "マリ", region: "Africa & ME", tld: ".ml", drive: "Right", similar: ["sn", "gn", "gh"], tip: "Green-yellow-red vertical tricolor (no star, unlike Senegal). Historic sandstone architecture & trekker coverage." },
-            { code: "tn", name: "Tunisia", jp: "チュニジア", region: "Africa & ME", tld: ".tn", drive: "Right", similar: ["tr", "ma", "eg"], tip: "Red field with white center disk containing red crescent and star (vs Turkey's directly on red). French & Arabic signs." },
-            { code: "eg", name: "Egypt", jp: "エジプト", region: "Africa & ME", tld: ".eg", drive: "Right", similar: ["iq", "sy", "ye"], tip: "Red-white-black horizontal tricolor with golden Eagle of Saladin. Trekker coverage around Giza, Luxor, and Alexandria." },
-            { code: "mg", name: "Madagascar", jp: "マダガスカル", region: "Africa & ME", tld: ".mg", drive: "Right", similar: ["id", "om", "bj"], tip: "White vertical hoist band with red over green horizontal bands. Rugged off-road trekker coverage and red laterite soil." },
-            { code: "re", name: "Réunion", jp: "レユニオン", region: "Africa & ME", tld: ".re", drive: "Right", similar: ["fr", "mg", "mu"], tip: "French overseas department (official French tricolor). Volcanic peaks, French road signs with blue plate strips." },
-            { code: "om", name: "Oman", jp: "オマーン", region: "Africa & ME", tld: ".om", drive: "Right", similar: ["ae", "mg", "jo"], tip: "Red vertical hoist band with khanjar emblem and white-red-green horizontal stripes. Yellow/white plates & desert mountains." },
+            { code: "za", name: "South Africa", jp: "南アフリカ", region: "Africa & ME", tld: ".za", drive: "Left", similar: ["bw", "sz", "na"], similarTld: ["zw", "zm", "sz"], tip: "Iconic Y-shaped green pall with black, gold, red, white, blue. Uses .co.za / .za (Zuid-Afrika), drives on LEFT." },
+            { code: "bw", name: "Botswana", jp: "ボツワナ", region: "Africa & ME", tld: ".bw", drive: "Left", similar: ["za", "na", "sz"], similarTld: ["bt", "bo", "bm"], tip: "Light blue with white-bordered black horizontal stripe. Drives on LEFT, yellow rear plates, flat Kalahari scrub." },
+            { code: "sz", name: "Eswatini", jp: "エスワティニ", region: "Africa & ME", tld: ".sz", drive: "Left", similar: ["za", "ls", "ke"], similarTld: ["sn", "za", "sg"], tip: "Blue-yellow-crimson stripes with Nguni shield and spears. Domain .sz comes from former name Swaziland." },
+            { code: "ls", name: "Lesotho", jp: "レソト", region: "Africa & ME", tld: ".ls", drive: "Left", similar: ["sz", "za", "bw"], similarTld: ["la", "lk", "lv"], tip: "Blue-white-green horizontal tricolor with black Basotho hat (mokorotlo). Drives on LEFT, high-altitude rugged terrain." },
+            { code: "na", name: "Namibia", jp: "ナミビア", region: "Africa & ME", tld: ".na", drive: "Left", similar: ["za", "bw", "cd"], similarTld: ["ng", "np", "nz"], tip: "Diagonal red band bordered in white between blue (with sun) and green triangles. Drives on LEFT, vast arid desert highways." },
+            { code: "ke", name: "Kenya", jp: "ケニア", region: "Africa & ME", tld: ".ke", drive: "Left", similar: ["ug", "tz", "za"], similarTld: ["kh", "kr", "kz"], tip: "Black-red-green with Maasai shield and crossed spears. Drives on LEFT, famous snorkel on front right of Google car." },
+            { code: "ug", name: "Uganda", jp: "ウガンダ", region: "Africa & ME", tld: ".ug", drive: "Left", similar: ["ke", "tz", "de"], similarTld: ["uy", "ua", "uk"], tip: "Six black-yellow-red stripes with grey crowned crane in white disk. Drives on LEFT, red dirt roads and banana groves." },
+            { code: "tz", name: "Tanzania", jp: "タンザニア", region: "Africa & ME", tld: ".tz", drive: "Left", similar: ["na", "ke", "ug"], similarTld: ["tn", "tw", "tr"], tip: "Diagonal black band bordered in yellow between green and blue triangles. Drives on LEFT, trekker coverage around Kilimanjaro/Gombe." },
+            { code: "rw", name: "Rwanda", jp: "ルワンダ", region: "Africa & ME", tld: ".rw", drive: "Right", similar: ["tz", "ug", "ga"], similarTld: ["ru", "ro", "re"], tip: "Sky blue (top half) with golden sun in top right, over yellow and green stripes. Drives on RIGHT (unlike neighbors)." },
+            { code: "gh", name: "Ghana", jp: "ガーナ", region: "Africa & ME", tld: ".gh", drive: "Right", similar: ["bo", "sn", "ng"], similarTld: ["gt", "gr", "gu"], tip: "Red-yellow-green horizontal tricolor with black star in center. Black tape on top-right roof rack bar!" },
+            { code: "ng", name: "Nigeria", jp: "ナイジェリア", region: "Africa & ME", tld: ".ng", drive: "Right", similar: ["gh", "sn", "ie"], similarTld: ["na", "np", "nz"], tip: "Green-white-green vertical triband. Police follow car meta in many cities, yellow-and-black commercial minibuses." },
+            { code: "sn", name: "Senegal", jp: "セネガル", region: "Africa & ME", tld: ".sn", drive: "Right", similar: ["gh", "ml", "cm"], similarTld: ["sg", "sz", "sm"], tip: "Green-yellow-red vertical tricolor with green star in center. French signage, baobab trees, and sky rifts." },
+            { code: "ml", name: "Mali", jp: "マリ", region: "Africa & ME", tld: ".ml", drive: "Right", similar: ["sn", "gn", "gh"], similarTld: ["mn", "my", "mt"], tip: "Green-yellow-red vertical tricolor (no star, unlike Senegal). Historic sandstone architecture & trekker coverage." },
+            { code: "tn", name: "Tunisia", jp: "チュニジア", region: "Africa & ME", tld: ".tn", drive: "Right", similar: ["tr", "ma", "eg"], similarTld: ["tr", "tw", "tz"], tip: "Red field with white center disk containing red crescent and star (vs Turkey's directly on red). French & Arabic signs." },
+            { code: "eg", name: "Egypt", jp: "エジプト", region: "Africa & ME", tld: ".eg", drive: "Right", similar: ["iq", "sy", "ye"], similarTld: ["ee", "ec", "es"], tip: "Red-white-black horizontal tricolor with golden Eagle of Saladin. Trekker coverage around Giza, Luxor, and Alexandria." },
+            { code: "mg", name: "Madagascar", jp: "マダガスカル", region: "Africa & ME", tld: ".mg", drive: "Right", similar: ["id", "om", "bj"], similarTld: ["mn", "me", "my"], tip: "White vertical hoist band with red over green horizontal bands. Rugged off-road trekker coverage and red laterite soil." },
+            { code: "re", name: "Réunion", jp: "レユニオン", region: "Africa & ME", tld: ".re", drive: "Right", similar: ["fr", "mg", "mu"], similarTld: ["ro", "ru", "rs"], tip: "French overseas department (official French tricolor). Volcanic peaks, French road signs with blue plate strips." },
+            { code: "om", name: "Oman", jp: "オマーン", region: "Africa & ME", tld: ".om", drive: "Right", similar: ["ae", "mg", "jo"], similarTld: ["ae", "qa", "jo"], tip: "Red vertical hoist band with khanjar emblem and white-red-green horizontal stripes. Yellow/white plates & desert mountains." },
 
             // OCEANIA (8)
-            { code: "au", name: "Australia", jp: "オーストラリア", region: "Oceania", tld: ".au", drive: "Left", similar: ["nz", "gb", "fj"], tip: "Blue ensign with Union Jack, large white Commonwealth Star, and 5 white stars of Southern Cross. Drives on LEFT, red-topped white bollards." },
-            { code: "nz", name: "New Zealand", jp: "ニュージーランド", region: "Oceania", tld: ".nz", drive: "Left", similar: ["au", "gb", "fj"], tip: "Blue ensign with Union Jack and 4 RED stars with white borders (no large star below Union Jack). Drives on LEFT, black-and-white chevrons." },
-            { code: "fj", name: "Fiji", jp: "フィジー", region: "Oceania", tld: ".fj", drive: "Left", similar: ["au", "nz", "tv"], tip: "Light sky-blue ensign with Union Jack and Fijian shield. Drives on LEFT, tropical sugarcane fields, and English/Fijian signs." },
-            { code: "as", name: "American Samoa", jp: "アメリカ領サモア", region: "Oceania", tld: ".as", drive: "Right", similar: ["us", "ph", "gu"], tip: "White triangle pointed left edged in red between blue triangles, with bald eagle holding war club & fly-whisk. Drives on RIGHT." },
-            { code: "gu", name: "Guam", jp: "グアム", region: "Oceania", tld: ".gu", drive: "Right", similar: ["us", "mp", "as"], tip: "Dark blue field with red border and central almond-shaped canoe/palm emblem. Drives on RIGHT, US-style traffic signs." },
-            { code: "mp", name: "Northern Mariana Islands", jp: "北マリアナ諸島", region: "Oceania", tld: ".mp", drive: "Right", similar: ["gu", "us", "fm"], tip: "Blue field with white star superimposed on grey latte stone and floral mwar wreath. Drives on RIGHT, tropical Pacific roads." },
-            { code: "cx", name: "Christmas Island", jp: "クリスマス島", region: "Oceania", tld: ".cx", drive: "Left", similar: ["au", "nz", "sb"], tip: "Diagonal blue and green halves with white Southern Cross, golden tropicbird, and island map in center. Drives on LEFT." },
-            { code: "cc", name: "Cocos (Keeling) Islands", jp: "ココス諸島", region: "Oceania", tld: ".cc", drive: "Left", similar: ["cx", "au", "pk"], tip: "Green field with palm tree in gold circle, gold crescent, and gold Southern Cross. Drives on LEFT, coral atoll roads." }
+            { code: "au", name: "Australia", jp: "オーストラリア", region: "Oceania", tld: ".au", drive: "Left", similar: ["nz", "gb", "fj"], similarTld: ["at", "ar", "ae"], tip: "Blue ensign with Union Jack, large white Commonwealth Star, and 5 white stars of Southern Cross. Drives on LEFT, red-topped white bollards." },
+            { code: "nz", name: "New Zealand", jp: "ニュージーランド", region: "Oceania", tld: ".nz", drive: "Left", similar: ["au", "gb", "fj"], similarTld: ["nl", "no", "na"], tip: "Blue ensign with Union Jack and 4 RED stars with white borders (no large star below Union Jack). Drives on LEFT, black-and-white chevrons." },
+            { code: "fj", name: "Fiji", jp: "フィジー", region: "Oceania", tld: ".fj", drive: "Left", similar: ["au", "nz", "tv"], similarTld: ["fi", "fo", "fk"], tip: "Light sky-blue ensign with Union Jack and Fijian shield. Drives on LEFT, tropical sugarcane fields, and English/Fijian signs." },
+            { code: "as", name: "American Samoa", jp: "アメリカ領サモア", region: "Oceania", tld: ".as", drive: "Right", similar: ["us", "ph", "gu"], similarTld: ["au", "ar", "at"], tip: "White triangle pointed left edged in red between blue triangles, with bald eagle holding war club & fly-whisk. Drives on RIGHT." },
+            { code: "gu", name: "Guam", jp: "グアム", region: "Oceania", tld: ".gu", drive: "Right", similar: ["us", "mp", "as"], similarTld: ["gt", "gr", "gl"], tip: "Dark blue field with red border and central almond-shaped canoe/palm emblem. Drives on RIGHT, US-style traffic signs." },
+            { code: "mp", name: "Northern Mariana Islands", jp: "北マリアナ諸島", region: "Oceania", tld: ".mp", drive: "Right", similar: ["gu", "us", "fm"], similarTld: ["mn", "my", "mx"], tip: "Blue field with white star superimposed on grey latte stone and floral mwar wreath. Drives on RIGHT, tropical Pacific roads." },
+            { code: "cx", name: "Christmas Island", jp: "クリスマス島", region: "Oceania", tld: ".cx", drive: "Left", similar: ["au", "nz", "sb"], similarTld: ["cc", "cw", "cl"], tip: "Diagonal blue and green halves with white Southern Cross, golden tropicbird, and island map in center. Drives on LEFT." },
+            { code: "cc", name: "Cocos (Keeling) Islands", jp: "ココス諸島", region: "Oceania", tld: ".cc", drive: "Left", similar: ["cx", "au", "pk"], similarTld: ["cx", "co", "cl"], tip: "Green field with palm tree in gold circle, gold crescent, and gold Southern Cross. Drives on LEFT, coral atoll roads." }
         ];
 
-        // Persistent Storage Keys
-        const STORAGE_KEY_MISSED = 'geoguessr_studio_missed_v1';
+        // Persistent Storage Keys (Separate mistake queues per course)
+        const STORAGE_KEY_MISSED_FLAG = 'geoguessr_studio_missed_flag_v1';
+        const STORAGE_KEY_MISSED_DOMAIN = 'geoguessr_studio_missed_domain_v1';
         const STORAGE_KEY_THEME = 'geoguessr_studio_theme_v1';
         const STORAGE_KEY_LANG = 'geoguessr_studio_lang_v1';
 
         // Application State
         const state = {
+            view: 'menu',            // 'menu' | 'quiz'
+            course: 'flag',          // 'flag' | 'domain'
             mode: 'sprint',          // 'sprint' | 'endless' | 'missed'
             region: 'ALL',           // 'ALL' | 'Europe' | 'Asia' | 'Americas' | 'Africa & ME' | 'Oceania'
             primaryLang: 'en',       // 'en' | 'jp'
@@ -651,7 +840,8 @@
             bestStreak: 0,
             answeredTotal: 0,
             sessionMissed: [],
-            missedCodes: new Set(),
+            missedFlagCodes: new Set(),
+            missedDomainCodes: new Set(),
             usedCodesInRun: new Set(),
             currentCountry: null,
             currentOptions: [],
@@ -660,12 +850,37 @@
 
         // Cached DOM Elements
         const els = {
+            btnBrandHome: document.getElementById('btn-brand-home'),
+            headerCourseNav: document.getElementById('header-course-nav'),
+            btnBackMenu: document.getElementById('btn-back-menu'),
+            backMenuLabel: document.getElementById('back-menu-label'),
+            activeCourseBadge: document.getElementById('active-course-badge'),
+            headerModeWrapper: document.getElementById('header-mode-wrapper'),
+            headerSubBar: document.getElementById('header-sub-bar'),
+            keyboardFooter: document.getElementById('keyboard-footer'),
+
             modeButtons: document.querySelectorAll('.mode-seg'),
             missedBadge: document.getElementById('missed-badge'),
             langToggleBtn: document.getElementById('btn-lang-toggle'),
             langLabel: document.getElementById('lang-label'),
             resetBtn: document.getElementById('btn-reset'),
             themeToggleBtn: document.getElementById('btn-theme-toggle'),
+
+            // Menu Elements
+            menuView: document.getElementById('menu-view'),
+            menuEyebrow: document.getElementById('menu-eyebrow'),
+            menuHeadline: document.getElementById('menu-headline'),
+            menuSubheadline: document.getElementById('menu-subheadline'),
+            cardCourseFlag: document.getElementById('card-course-flag'),
+            cardCourseDomain: document.getElementById('card-course-domain'),
+            menuFlagTitle: document.getElementById('menu-flag-title'),
+            menuFlagDesc: document.getElementById('menu-flag-desc'),
+            menuFlagCta: document.getElementById('menu-flag-cta'),
+            menuFlagMissedPill: document.getElementById('menu-flag-missed-pill'),
+            menuDomainTitle: document.getElementById('menu-domain-title'),
+            menuDomainDesc: document.getElementById('menu-domain-desc'),
+            menuDomainCta: document.getElementById('menu-domain-cta'),
+            menuDomainMissedPill: document.getElementById('menu-domain-missed-pill'),
 
             regionPills: document.querySelectorAll('.region-pill'),
             metricProgress: document.getElementById('metric-progress'),
@@ -677,15 +892,22 @@
             quizView: document.getElementById('quiz-view'),
             summaryView: document.getElementById('summary-view'),
             emptyMissedView: document.getElementById('empty-missed-view'),
+            emptyMissedDesc: document.getElementById('empty-missed-desc'),
             backToSprintBtn: document.getElementById('btn-back-to-sprint'),
 
             poolIndicator: document.getElementById('pool-indicator'),
             reviewTag: document.getElementById('review-tag'),
+            flagHeroContainer: document.getElementById('flag-hero-container'),
             flagImg: document.getElementById('flag-img'),
+            domainHeroContainer: document.getElementById('domain-hero-container'),
+            domainUrlSuffix: document.getElementById('domain-url-suffix'),
+            domainHeroText: document.getElementById('domain-hero-text'),
+            promptSubtitle: document.getElementById('prompt-subtitle'),
             optionsGrid: document.getElementById('options-grid'),
 
             fieldNotesCard: document.getElementById('field-notes-card'),
             noteStatusPill: document.getElementById('note-status-pill'),
+            noteMiniFlag: document.getElementById('note-mini-flag'),
             noteCountryTitle: document.getElementById('note-country-title'),
             noteRegionBadge: document.getElementById('note-region-badge'),
             noteTldBadge: document.getElementById('note-tld-badge'),
@@ -694,12 +916,14 @@
             nextFlagBtn: document.getElementById('btn-next-flag'),
             nextBtnLabel: document.getElementById('btn-next-label'),
 
+            summaryCourseEyebrow: document.getElementById('summary-course-eyebrow'),
             summaryRegionPill: document.getElementById('summary-region-pill'),
             sumScore: document.getElementById('sum-score'),
             sumAccuracy: document.getElementById('sum-accuracy'),
             sumStreak: document.getElementById('sum-streak'),
             sumMissedCount: document.getElementById('sum-missed-count'),
             sumMissedGrid: document.getElementById('sum-missed-grid'),
+            btnSumMenu: document.getElementById('btn-sum-menu'),
             sumPracticeMissedBtn: document.getElementById('btn-sum-practice-missed'),
             sumNewSprintBtn: document.getElementById('btn-sum-new-sprint')
         };
@@ -707,8 +931,13 @@
         function init() {
             loadPreferences();
             bindEvents();
-            updateMissedBadge();
-            startNewSession();
+            updateMenuBadges();
+            updateLocalizedCopy();
+            showMainMenu();
+        }
+
+        function getActiveMissedSet() {
+            return state.course === 'flag' ? state.missedFlagCodes : state.missedDomainCodes;
         }
 
         function loadPreferences() {
@@ -724,11 +953,20 @@
                 }
                 updateLangToggleUI();
 
-                const savedMissed = JSON.parse(localStorage.getItem(STORAGE_KEY_MISSED) || '[]');
-                if (Array.isArray(savedMissed)) {
-                    savedMissed.forEach(code => {
+                // Migrate legacy missed key if present
+                const legacyMissed = JSON.parse(localStorage.getItem('geoguessr_studio_missed_v1') || '[]');
+                const savedFlagMissed = JSON.parse(localStorage.getItem(STORAGE_KEY_MISSED_FLAG) || '[]');
+                [...legacyMissed, ...savedFlagMissed].forEach(code => {
+                    if (COUNTRIES.some(c => c.code === code)) {
+                        state.missedFlagCodes.add(code);
+                    }
+                });
+
+                const savedDomainMissed = JSON.parse(localStorage.getItem(STORAGE_KEY_MISSED_DOMAIN) || '[]');
+                if (Array.isArray(savedDomainMissed)) {
+                    savedDomainMissed.forEach(code => {
                         if (COUNTRIES.some(c => c.code === code)) {
-                            state.missedCodes.add(code);
+                            state.missedDomainCodes.add(code);
                         }
                     });
                 }
@@ -739,14 +977,39 @@
 
         function saveMissedCodes() {
             try {
-                localStorage.setItem(STORAGE_KEY_MISSED, JSON.stringify(Array.from(state.missedCodes)));
+                localStorage.setItem(STORAGE_KEY_MISSED_FLAG, JSON.stringify(Array.from(state.missedFlagCodes)));
+                localStorage.setItem(STORAGE_KEY_MISSED_DOMAIN, JSON.stringify(Array.from(state.missedDomainCodes)));
             } catch (err) {
-                console.warn('Could not persist missed flags:', err);
+                console.warn('Could not persist missed items:', err);
             }
             updateMissedBadge();
+            updateMenuBadges();
         }
 
         function bindEvents() {
+            // Course Selection Cards
+            els.cardCourseFlag.addEventListener('click', () => enterCourse('flag'));
+            els.cardCourseFlag.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    enterCourse('flag');
+                }
+            });
+
+            els.cardCourseDomain.addEventListener('click', () => enterCourse('domain'));
+            els.cardCourseDomain.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    enterCourse('domain');
+                }
+            });
+
+            // Navigation back to Main Menu
+            els.btnBrandHome.addEventListener('click', showMainMenu);
+            els.btnBackMenu.addEventListener('click', showMainMenu);
+            els.btnSumMenu.addEventListener('click', showMainMenu);
+
+            // Mode Segment Buttons
             els.modeButtons.forEach(btn => {
                 btn.addEventListener('click', () => {
                     const selectedMode = btn.dataset.mode;
@@ -757,6 +1020,7 @@
                 });
             });
 
+            // Region Filter Pills
             els.regionPills.forEach(pill => {
                 pill.addEventListener('click', () => {
                     const selectedRegion = pill.dataset.region;
@@ -771,6 +1035,7 @@
                 });
             });
 
+            // Theme Toggle
             els.themeToggleBtn.addEventListener('click', () => {
                 const isDark = document.documentElement.classList.toggle('dark');
                 try {
@@ -778,19 +1043,24 @@
                 } catch (e) {}
             });
 
+            // Language Toggle
             els.langToggleBtn.addEventListener('click', () => {
                 state.primaryLang = state.primaryLang === 'en' ? 'jp' : 'en';
                 try {
                     localStorage.setItem(STORAGE_KEY_LANG, state.primaryLang);
                 } catch (e) {}
                 updateLangToggleUI();
-                if (state.currentOptions.length > 0) {
+                updateLocalizedCopy();
+                if (state.view === 'quiz' && state.currentOptions.length > 0) {
                     renderOptionButtons(state.currentOptions, state.hasAnswered);
                 }
             });
 
+            // Reset Session
             els.resetBtn.addEventListener('click', () => {
-                startNewSession();
+                if (state.view === 'quiz') {
+                    startNewSession();
+                }
             });
 
             els.nextFlagBtn.addEventListener('click', handleNextStep);
@@ -813,12 +1083,30 @@
                 startNewSession();
             });
 
+            // Keyboard Shortcuts
             document.addEventListener('keydown', (e) => {
                 if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+                if (state.view === 'menu') {
+                    if (e.key === '1') {
+                        e.preventDefault();
+                        enterCourse('flag');
+                    } else if (e.key === '2') {
+                        e.preventDefault();
+                        enterCourse('domain');
+                    }
+                    return;
+                }
 
                 if (e.key.toLowerCase() === 'r') {
                     e.preventDefault();
                     startNewSession();
+                    return;
+                }
+
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    showMainMenu();
                     return;
                 }
 
@@ -849,6 +1137,138 @@
             });
         }
 
+        function showMainMenu() {
+            state.view = 'menu';
+
+            // Show Menu, Hide Quiz Chrome & Views
+            els.menuView.classList.remove('hidden');
+            els.menuView.classList.add('flex');
+
+            els.quizView.classList.add('hidden');
+            els.quizView.classList.remove('flex');
+            els.summaryView.classList.add('hidden');
+            els.summaryView.classList.remove('flex');
+            els.emptyMissedView.classList.add('hidden');
+            els.emptyMissedView.classList.remove('flex');
+
+            els.headerCourseNav.classList.add('hidden');
+            els.headerCourseNav.classList.remove('flex');
+            els.headerModeWrapper.classList.add('hidden');
+            els.headerModeWrapper.classList.remove('flex');
+            els.headerSubBar.classList.add('hidden');
+            els.headerSubBar.classList.remove('flex');
+            els.sprintProgressTrack.classList.add('hidden');
+            els.resetBtn.classList.add('hidden');
+            els.resetBtn.classList.remove('flex');
+            els.keyboardFooter.classList.add('hidden');
+            els.keyboardFooter.classList.remove('flex');
+
+            updateMenuBadges();
+        }
+
+        function enterCourse(courseType) {
+            state.view = 'quiz';
+            state.course = courseType;
+            state.mode = 'sprint';
+
+            // Hide Menu, Reveal Quiz Chrome
+            els.menuView.classList.add('hidden');
+            els.menuView.classList.remove('flex');
+
+            els.headerCourseNav.classList.remove('hidden');
+            els.headerCourseNav.classList.add('flex');
+            els.headerModeWrapper.classList.remove('hidden');
+            els.headerModeWrapper.classList.add('flex');
+            els.headerSubBar.classList.remove('hidden');
+            els.headerSubBar.classList.add('flex');
+            els.sprintProgressTrack.classList.remove('hidden');
+            els.resetBtn.classList.remove('hidden');
+            els.resetBtn.classList.add('flex');
+            els.keyboardFooter.classList.remove('hidden');
+            els.keyboardFooter.classList.add('flex');
+
+            updateCourseHeroUI();
+            updateLocalizedCopy();
+            updateModeSegmentedUI();
+            updateRegionPillsUI();
+            startNewSession();
+        }
+
+        function updateCourseHeroUI() {
+            if (state.course === 'flag') {
+                els.flagHeroContainer.classList.remove('hidden');
+                els.flagHeroContainer.classList.add('flex');
+                els.domainHeroContainer.classList.add('hidden');
+                els.domainHeroContainer.classList.remove('flex');
+
+                els.activeCourseBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-500/12 text-indigo-600 dark:bg-indigo-400/15 dark:text-indigo-300';
+            } else {
+                els.flagHeroContainer.classList.add('hidden');
+                els.flagHeroContainer.classList.remove('flex');
+                els.domainHeroContainer.classList.remove('hidden');
+                els.domainHeroContainer.classList.add('flex');
+
+                els.activeCourseBadge.className = 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-500/12 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300';
+            }
+        }
+
+        function updateLocalizedCopy() {
+            const isJp = state.primaryLang === 'jp';
+
+            // Main Menu Copy
+            els.menuEyebrow.textContent = isJp ? '全116カ国・地域の公式カバレッジ対応' : '116 Official Coverage Countries';
+            els.menuHeadline.textContent = isJp ? 'トレーニングコースを選択' : 'Choose Your Training Course';
+            els.menuSubheadline.textContent = isJp
+                ? 'GeoGuessrで即座に国を特定するために、国旗の視覚パターンと国別トップレベルドメイン（ccTLD）をマスターしましょう。'
+                : 'Sharpen instant visual recognition for GeoGuessr by mastering national flags and country-code top-level domains.';
+
+            els.menuFlagTitle.textContent = isJp ? '国旗コース' : 'Flag Course';
+            els.menuFlagDesc.textContent = isJp
+                ? '高精細な国旗から国名を4択で回答。モナコとインドネシア、ルーマニアとチャドなど紛らわしい国旗を重点的に出題します。'
+                : 'Identify countries from high-resolution flags with smart lookalike distractors (Monaco vs. Indonesia, Romania vs. Chad).';
+            els.menuFlagCta.textContent = isJp ? '国旗クイズを始める' : 'Start Flag Quiz';
+
+            els.menuDomainTitle.textContent = isJp ? 'ドメインコース' : 'Domain Course';
+            els.menuDomainDesc.innerHTML = isJp
+                ? '看板や車両に書かれたURLのドメイン（<code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.jp</code> や <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.ee</code>）から国を特定。.si と .sk、.ch と .cl などの紛らわしい組み合わせも鍛えられます。'
+                : 'Spot countries from web URL extensions on signs and vans, drilling tricky pairs like <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.si</code> vs <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.sk</code> and <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.ch</code> vs <code class="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-300">.cl</code>.';
+            els.menuDomainCta.textContent = isJp ? 'ドメインクイズを始める' : 'Start Domain Quiz';
+
+            // Header & Quiz Copy
+            els.backMenuLabel.textContent = isJp ? 'コース選択' : 'Courses';
+            if (state.course === 'flag') {
+                els.activeCourseBadge.textContent = isJp ? '国旗コース' : 'Flag Course';
+                els.promptSubtitle.textContent = isJp ? 'この国旗の国・地域を選択してください' : 'Identify this country or territory';
+                els.summaryCourseEyebrow.textContent = isJp ? '国旗コース — スプリント完了' : 'Flag Course — Sprint Complete';
+            } else {
+                els.activeCourseBadge.textContent = isJp ? 'ドメインコース' : 'Domain Course';
+                els.promptSubtitle.textContent = isJp ? 'このドメイン（ccTLD）の国・地域を選択してください' : 'Identify the country using this domain extension';
+                els.summaryCourseEyebrow.textContent = isJp ? 'ドメインコース — スプリント完了' : 'Domain Course — Sprint Complete';
+            }
+
+            updateMenuBadges();
+        }
+
+        function updateMenuBadges() {
+            const isJp = state.primaryLang === 'jp';
+            const flagMissed = state.missedFlagCodes.size;
+            const domainMissed = state.missedDomainCodes.size;
+
+            if (flagMissed > 0) {
+                els.menuFlagMissedPill.classList.remove('hidden');
+                els.menuFlagMissedPill.textContent = isJp ? `復習 ${flagMissed}件` : `${flagMissed} Missed`;
+            } else {
+                els.menuFlagMissedPill.classList.add('hidden');
+            }
+
+            if (domainMissed > 0) {
+                els.menuDomainMissedPill.classList.remove('hidden');
+                els.menuDomainMissedPill.textContent = isJp ? `復習 ${domainMissed}件` : `${domainMissed} Missed`;
+            } else {
+                els.menuDomainMissedPill.classList.add('hidden');
+            }
+        }
+
         function updateModeSegmentedUI() {
             els.modeButtons.forEach(btn => {
                 const isActive = btn.dataset.mode === state.mode;
@@ -877,7 +1297,7 @@
         }
 
         function updateMissedBadge() {
-            const count = state.missedCodes.size;
+            const count = getActiveMissedSet().size;
             els.missedBadge.textContent = count;
             if (state.mode === 'missed') {
                 els.missedBadge.className = 'tabular-nums px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/25 text-white';
@@ -889,8 +1309,9 @@
         }
 
         function getActivePool() {
+            const missedSet = getActiveMissedSet();
             if (state.mode === 'missed') {
-                return COUNTRIES.filter(c => state.missedCodes.has(c.code));
+                return COUNTRIES.filter(c => missedSet.has(c.code));
             }
             if (state.region === 'ALL') {
                 return COUNTRIES;
@@ -912,10 +1333,12 @@
             els.emptyMissedView.classList.add('hidden');
             els.emptyMissedView.classList.remove('flex');
             els.quizView.classList.remove('hidden');
+            els.quizView.classList.add('flex');
 
             const pool = getActivePool();
             if (state.mode === 'missed' && pool.length === 0) {
                 els.quizView.classList.add('hidden');
+                els.quizView.classList.remove('flex');
                 els.emptyMissedView.classList.remove('hidden');
                 els.emptyMissedView.classList.add('flex');
                 updateMetricsUI();
@@ -933,6 +1356,7 @@
             const pool = getActivePool();
             if (state.mode === 'missed' && pool.length === 0) {
                 els.quizView.classList.add('hidden');
+                els.quizView.classList.remove('flex');
                 els.emptyMissedView.classList.remove('hidden');
                 els.emptyMissedView.classList.add('flex');
                 return;
@@ -963,15 +1387,21 @@
 
             updateMetricsUI();
 
-            els.flagImg.style.opacity = '0.2';
-            els.flagImg.src = `https://flagcdn.com/${target.code}.svg`;
-            els.flagImg.onload = () => {
-                els.flagImg.style.opacity = '1';
-            };
-            els.flagImg.onerror = () => {
-                els.flagImg.src = `https://flagcdn.com/w320/${target.code}.png`;
-                els.flagImg.style.opacity = '1';
-            };
+            // Render Course-Specific Hero Visual
+            if (state.course === 'flag') {
+                els.flagImg.style.opacity = '0.2';
+                els.flagImg.src = `https://flagcdn.com/${target.code}.svg`;
+                els.flagImg.onload = () => {
+                    els.flagImg.style.opacity = '1';
+                };
+                els.flagImg.onerror = () => {
+                    els.flagImg.src = `https://flagcdn.com/w320/${target.code}.png`;
+                    els.flagImg.style.opacity = '1';
+                };
+            } else {
+                els.domainUrlSuffix.textContent = target.tld;
+                els.domainHeroText.textContent = target.tld;
+            }
 
             const distractors = buildSmartDistractors(target);
             const options = shuffleArray([target, ...distractors]);
@@ -984,12 +1414,17 @@
             const selected = [];
             const used = new Set([target.code]);
 
-            if (Array.isArray(target.similar) && target.similar.length > 0) {
-                const simPool = shuffleArray([...target.similar]);
+            // Use course-appropriate lookalike distractors
+            const similarList = state.course === 'domain' && Array.isArray(target.similarTld)
+                ? target.similarTld
+                : target.similar;
+
+            if (Array.isArray(similarList) && similarList.length > 0) {
+                const simPool = shuffleArray([...similarList]);
                 for (const simCode of simPool) {
                     if (selected.length >= 2) break;
                     const match = COUNTRIES.find(c => c.code === simCode);
-                    if (match && !used.has(match.code)) {
+                    if (match && !used.has(match.code) && match.tld !== target.tld) {
                         selected.push(match);
                         used.add(match.code);
                     }
@@ -997,7 +1432,7 @@
             }
 
             const regionalPool = shuffleArray(
-                COUNTRIES.filter(c => c.region === target.region && !used.has(c.code))
+                COUNTRIES.filter(c => c.region === target.region && !used.has(c.code) && c.tld !== target.tld)
             );
             for (const regCountry of regionalPool) {
                 if (selected.length >= 3) break;
@@ -1006,7 +1441,7 @@
             }
 
             if (selected.length < 3) {
-                const globalPool = shuffleArray(COUNTRIES.filter(c => !used.has(c.code)));
+                const globalPool = shuffleArray(COUNTRIES.filter(c => !used.has(c.code) && c.tld !== target.tld));
                 for (const anyCountry of globalPool) {
                     if (selected.length >= 3) break;
                     selected.push(anyCountry);
@@ -1060,6 +1495,18 @@
                     } else {
                         baseClasses += 'option-card opacity-45';
                     }
+
+                    // Show each option's ccTLD after answering in Domain Course so user sees why distractors differed
+                    if (state.course === 'domain') {
+                        statusBadgeHTML = `
+                            <div class="flex items-center gap-2 shrink-0">
+                                <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold bg-slate-900/5 dark:bg-white/10 text-slate-600 dark:text-slate-300">
+                                    ${country.tld}
+                                </span>
+                                ${statusBadgeHTML}
+                            </div>
+                        `;
+                    }
                 }
 
                 btn.className = baseClasses;
@@ -1095,6 +1542,7 @@
 
             const target = state.currentCountry;
             const isCorrect = selectedCountry.code === target.code;
+            const activeMissedSet = getActiveMissedSet();
 
             if (isCorrect) {
                 state.score++;
@@ -1103,12 +1551,12 @@
                     state.bestStreak = state.streak;
                 }
                 if (state.mode === 'missed') {
-                    state.missedCodes.delete(target.code);
+                    activeMissedSet.delete(target.code);
                     saveMissedCodes();
                 }
             } else {
                 state.streak = 0;
-                state.missedCodes.add(target.code);
+                activeMissedSet.add(target.code);
                 saveMissedCodes();
                 if (!state.sessionMissed.some(c => c.code === target.code)) {
                     state.sessionMissed.push(target);
@@ -1126,6 +1574,8 @@
                 els.noteStatusPill.className = 'px-3 py-0.5 rounded-full text-xs font-bold tracking-tight bg-rose-500/15 text-rose-700 dark:bg-rose-400/20 dark:text-rose-300';
             }
 
+            els.noteMiniFlag.src = `https://flagcdn.com/${target.code}.svg`;
+            els.noteMiniFlag.alt = target.name;
             els.noteCountryTitle.textContent = `${target.name} (${target.jp})`;
             els.noteRegionBadge.textContent = target.region;
             els.noteTldBadge.textContent = target.tld;
@@ -1134,10 +1584,10 @@
 
             if (state.mode === 'sprint' && state.questionNumber >= state.sprintLength) {
                 els.nextBtnLabel.textContent = 'View Results';
-            } else if (state.mode === 'missed' && state.missedCodes.size === 0) {
+            } else if (state.mode === 'missed' && activeMissedSet.size === 0) {
                 els.nextBtnLabel.textContent = 'Finish Review';
             } else {
-                els.nextBtnLabel.textContent = 'Next Flag';
+                els.nextBtnLabel.textContent = state.course === 'flag' ? 'Next Flag' : 'Next Domain';
             }
 
             els.fieldNotesCard.classList.remove('hidden');
@@ -1153,6 +1603,7 @@
 
         function showSprintSummary() {
             els.quizView.classList.add('hidden');
+            els.quizView.classList.remove('flex');
             els.summaryView.classList.remove('hidden');
             els.summaryView.classList.add('flex');
 
@@ -1168,7 +1619,7 @@
             if (state.sessionMissed.length === 0) {
                 els.sumMissedGrid.innerHTML = `
                     <div class="col-span-full rounded-2xl bg-emerald-500/12 dark:bg-emerald-400/15 border border-emerald-500/25 px-4 py-3 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-                        Flawless 10/10 sprint! Every flag identified cleanly.
+                        Flawless 10/10 sprint! Every ${state.course === 'flag' ? 'flag' : 'domain'} identified cleanly.
                     </div>
                 `;
             } else {
@@ -1179,14 +1630,14 @@
                         <img src="https://flagcdn.com/${country.code}.svg" alt="${country.name}" class="w-11 h-7 object-contain rounded-md ring-1 ring-black/10 dark:ring-white/15 bg-white shrink-0">
                         <div class="min-w-0">
                             <div class="font-bold text-xs sm:text-sm truncate">${country.name} <span class="font-normal text-slate-400">(${country.jp})</span></div>
-                            <div class="text-[11px] text-slate-500 dark:text-slate-400">${country.region} · ${country.tld} · ${country.drive}</div>
+                            <div class="text-[11px] text-slate-500 dark:text-slate-400"><span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${country.tld}</span> · ${country.region} · ${country.drive}</div>
                         </div>
                     `;
                     els.sumMissedGrid.appendChild(item);
                 });
             }
 
-            if (state.missedCodes.size > 0) {
+            if (getActiveMissedSet().size > 0) {
                 els.sumPracticeMissedBtn.classList.remove('hidden');
             } else {
                 els.sumPracticeMissedBtn.classList.add('hidden');
@@ -1194,6 +1645,8 @@
         }
 
         function updateMetricsUI() {
+            const activeMissedCount = getActiveMissedSet().size;
+
             if (state.mode === 'sprint') {
                 const currentQ = Math.min(state.questionNumber || 1, state.sprintLength);
                 els.metricProgress.textContent = `${currentQ} / ${state.sprintLength}`;
@@ -1201,7 +1654,7 @@
                 const progressPct = ((state.hasAnswered ? currentQ : currentQ - 0.5) / state.sprintLength) * 100;
                 els.sprintProgressFill.style.width = `${Math.max(8, Math.min(100, progressPct))}%`;
             } else if (state.mode === 'missed') {
-                els.metricProgress.textContent = `${state.missedCodes.size} left`;
+                els.metricProgress.textContent = `${activeMissedCount} left`;
                 els.sprintProgressTrack.classList.add('opacity-0');
             } else {
                 els.metricProgress.textContent = `#${state.questionNumber || 1}`;
